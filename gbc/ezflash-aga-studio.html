@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EZ-FLASH Omega DE .AGA Audio, Podcast &amp; 60fps Visualizer Studio (v5.0e)</title>
+  <style>
+    :root {
+      --bg: #161618;
+      --card: #1f1f22;
+      --tray: #26262a;
+      --text: #e6e4df;
+      --muted: #a39f96;
+      --border: #2e2e33;
+      --accent: #689d6a;
+      --link: #8ab4f8;
+      --warn: #d79921;
+      --shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+    }
+    body.light-mode {
+      --bg: #f5f2eb;
+      --card: #ffffff;
+      --tray: #ebe7de;
+      --text: #22211f;
+      --muted: #5e5a52;
+      --border: #d5cfc2;
+      --accent: #3d7a42;
+      --link: #1b56b3;
+      --warn: #9c6700;
+      --shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px 56px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.55;
+    }
+    .wrap {
+      max-width: 1020px;
+      margin: 0 auto;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.92rem;
+    }
+    a {
+      color: var(--link);
+      text-decoration: underline;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--tray);
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn:hover {
+      border-color: var(--link);
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: transparent;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+    .tray {
+      background: var(--tray);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+    }
+    h1 {
+      font-size: 1.55rem;
+      margin: 0 0 6px;
+    }
+    h2 {
+      font-size: 1.2rem;
+      margin: 0 0 10px;
+    }
+    h3 {
+      font-size: 1.02rem;
+      margin: 0 0 6px;
+    }
+    p {
+      margin: 0 0 10px;
+    }
+    .muted {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--tray);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .grid-vis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .vis-card {
+      background: var(--tray);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .vis-card img {
+      width: 100%;
+      height: auto;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      image-rendering: pixelated;
+      display: block;
+      margin-bottom: 8px;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+    }
+    .card select, .card input[type="text"], .card input[type="number"], .card input[type="file"] {
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--tray);
+      color: var(--text);
+      font-size: 0.92rem;
+      margin-bottom: 12px;
+    }
+    code, pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.87rem;
+    }
+    pre {
+      background: var(--tray);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      overflow-x: auto;
+      margin: 8px 0 0;
+    }
+    .dl-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .status-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--tray);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.86rem;
+      white-space: pre-wrap;
+    }
+    canvas#coverPreview {
+      width: 240px;
+      height: 160px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      image-rendering: pixelated;
+      background: #141622;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="nav-links">
+        <a href="ezflash-agv-encoder.html?v=4.9e">&larr; .AGV Video Suite (v4.9e)</a>
+        <a href="gba-color-chart.html?v=4.9e">24-Patch Color Calibration Studio</a>
+        <a href="gba-rom-encoder.html?v=4.8">Standalone .GBA ROM Encoder</a>
+        <a href="ezflash-agv-docs.html">Architecture Docs</a>
+      </div>
+      <button type="button" class="btn" id="themeBtn">Switch to Light</button>
+    </div>
+
+    <div class="card">
+      <span class="badge">v5.0e &bull; .AGA Audio, YouTube Podcast/Lecture &amp; 60fps GBA Visualizer Suite</span>
+      <h1 style="margin-top:8px;">EZ-FLASH Omega DE <code>.AGA</code> Audio &amp; Visualizer Studio</h1>
+      <p class="muted">
+        Convert any <strong>audio file</strong> (<code>.mp3</code>, <code>.flac</code>, <code>.m4a</code>, <code>.wav</code>, <code>.ogg</code>, <code>.opus</code>)
+        or <strong>video file</strong> (<code>.mp4</code>, <code>.mkv</code>, <code>.webm</code>, <code>.mov</code> — ideal for YouTube podcasts, interviews, and university lectures!)
+        into a compact <code>.AGA</code> (Argie GBA Audio) file at <strong>~0.78&ndash;1.22 MiB/min</strong> (12&times; smaller than video), played with
+        <strong>5 tear-free 60fps hardware audio visualizers</strong> on Game Boy Advance!
+      </p>
+      <div class="dl-row">
+        <a class="btn btn-primary" href="argie_ezflash_aga_player.gba?v=5.0d" download="argie_ezflash_aga_player.gba">
+          Download .AGA + .AGV Visualizer Player ROM (v5.0e .GBA)
+        </a>
+        <a class="btn" href="aga_batch_encode.py?v=5.0d" download="aga_batch_encode.py">
+          Download Python Batch CLI (aga_batch_encode.py v5.0e)
+        </a>
+        <a class="btn" href="aga_encode_template.bat?v=5.0" download="aga_encode_template.bat">
+          Download Windows .BAT Launcher (aga_encode_template.bat)
+        </a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>1. In-Browser <code>.AGA</code> Audio &amp; Video Converter (Accepts Audio &amp; Video Files!)</h2>
+      <p class="muted">
+        Drop any audio track or video lecture below. When you select a video file (<code>.mp4</code>, <code>.webm</code>, <code>.mov</code>, <code>.mkv</code>),
+        the converter automatically captures a <code>240&times;160</code> video frame thumbnail for the GBA SD Browser preview window and extracts the audio stream into a compact <code>.AGA</code> file.
+      </p>
+      <div class="grid-2">
+        <div>
+          <label for="mediaInput">1. Select Audio or Video File(s) (<code>.mp3</code>, <code>.flac</code>, <code>.m4a</code>, <code>.wav</code>, <code>.ogg</code>, <code>.mp4</code>, <code>.webm</code>, <code>.mkv</code>, <code>.mov</code>):</label>
+          <input type="file" id="mediaInput" accept="audio/*,video/*,.mp3,.flac,.m4a,.wav,.ogg,.opus,.aac,.mp4,.mkv,.webm,.mov,.avi" multiple />
+
+          <label for="coverInput">2. Optional Custom Cover Image (<code>.png</code> / <code>.jpg</code> — overrides auto video frame / title card):</label>
+          <input type="file" id="coverInput" accept="image/*" />
+
+          <label for="rateSelect">3. GBA DirectSound PCM Sample Rate:</label>
+          <select id="rateSelect">
+            <option value="16384" selected>16384 Hz &mdash; Standard Music &amp; Podcast (~0.95 MiB/min, 33 min in &lt;32 MiB)</option>
+            <option value="13379">13379 Hz &mdash; Long YouTube Lecture / Audiobook (~0.78 MiB/min, 41 min in &lt;32 MiB)</option>
+            <option value="21024">21024 Hz &mdash; Hi-Fi Music Mode (~1.22 MiB/min, 26 min in &lt;32 MiB)</option>
+          </select>
+
+          <label for="gainSelect">4. Loudness Normalization &amp; Spoken-Word Filter:</label>
+          <select id="gainSelect">
+            <option value="music" selected>Balanced Music &amp; Dynamic Range Normalization (Peak + RMS Boost)</option>
+            <option value="voice">Spoken-Word Podcast / Lecture Vocal Clarity Boost (Speech Compression)</option>
+            <option value="raw">Flat / Direct 1.0x Gain</option>
+          </select>
+
+          <div class="dl-row">
+            <button type="button" class="btn btn-primary" id="convertAgaBtn">Convert &amp; Download .AGA File(s)</button>
+            <button type="button" class="btn" id="convertGbaBtn">Build Standalone .GBA ROM (Single Track)</button>
+          </div>
+        </div>
+
+        <div class="tray">
+          <h3 style="margin-top:0;">Shared 240&times;160 Cover / Lecture Thumbnail Slot</h3>
+          <p class="muted" style="margin-bottom:8px;">
+            Stored once (<code>~12 KB</code> total) and referenced by all timeline ticks so the GBA SD Browser shows the cover in its <code>60&times;40</code> preview box with zero video frame bloat:
+          </p>
+          <canvas id="coverPreview" width="240" height="160"></canvas>
+          <div class="status-box" id="statusBox">Ready. Choose an audio or video file above to convert to .AGA in your browser.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. Five Real-Time 60fps GBA Audio Visualizers (Cycle Live with <code>SELECT</code>)</h2>
+      <p class="muted">
+        Because <code>.AGA</code> files don't spend CPU cycles decoding video frames, the GBA's full 16.78 MHz ARM7TDMI processor and 32-bit zero-waitstate IWRAM drive 60fps beat-reactive visualizers from the live DirectSound DMA PCM ring buffer. Press <code>SELECT</code> during playback to cycle through all 5 modes (and press <code>SELECT</code> on any <code>.AGV</code> video file to toggle between video and the 5 visualizers!).
+      </p>
+      <div class="grid-vis">
+        <div class="vis-card">
+          <img src="aga_vis_1.png?v=5.0d" width="240" height="160" alt="VIS 1: Spoken Podcast Wave" />
+          <h3>VIS 1: SPOKEN PODCAST WAVE</h3>
+          <p class="muted">
+            Designed specifically for spoken-word content, podcasts, and YouTube lectures: calm scrolling dual-envelope voice cadence history, live speech oscilloscope, 12-band vocal formant EQ, speaking indicator LED, large title, and <code>ELAPSED MM:SS / MM:SS (-MM:SS)</code> timer with 10% chapter ticks.
+          </p>
+        </div>
+        <div class="vis-card">
+          <img src="aga_vis_2.png?v=5.0d" width="240" height="160" alt="VIS 2: Classic Hi-Fi Deck" />
+          <h3>VIS 2: CLASSIC HI-FI DECK</h3>
+          <p class="muted">
+            Retro metallic stereo deck with green LED clock, 64-sample mini oscilloscope, stereo <code>L</code> / <code>R</code> VU meters, 20-band segmented green/yellow/orange/red spectrum analyzer with white gravity peak-hold caps, and gold scrub bar.
+          </p>
+        </div>
+        <div class="vis-card">
+          <img src="aga_vis_3.png?v=5.0d" width="240" height="160" alt="VIS 3: Radial Plasma Swirl" />
+          <h3>VIS 3: RADIAL PLASMA SWIRL</h3>
+          <p class="muted">
+            Single-pass 32-bit 60fps rainbow radial swirl plasma field that twists and pulses with bass kicks, paired with an expanding beat-reactive bass shockwave ring and live center waveform ribbon.
+          </p>
+        </div>
+        <div class="vis-card">
+          <img src="aga_vis_4.png?v=5.0d" width="240" height="160" alt="VIS 4: 3D Beat Warp Tunnel" />
+          <h3>VIS 4: 3D BEAT WARP TUNNEL</h3>
+          <p class="muted">
+            Composed in 0-waitstate 32-bit IWRAM and blitted in a single top-to-bottom pass for 100% tear-free rendering: beat-reactive 3D warp starfield, rotating concentric neon octagon rings, and mirrored 20-band horizon spectrum.
+          </p>
+        </div>
+        <div class="vis-card">
+          <img src="aga_vis_5.png?v=5.0d" width="240" height="160" alt="VIS 5: Bass Fire Fountain" />
+          <h3>VIS 5: BASS FIRE FOUNTAIN</h3>
+          <p class="muted">
+            20-band thermal flame fountain rising from the bass floor with ember sparks on beat hits and an IWRAM-composed floating cyan stereo waveform ribbon across the upper sky.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>3. Fast Desktop Python CLI Batch Converter (~80&times; Realtime for Audio &amp; Video Folders)</h2>
+      <p class="muted">
+        Converting whole podcast seasons, lecture playlists, or music albums? Use <code>aga_batch_encode.py</code> (or drag-and-drop files onto <code>aga_encode_template.bat</code> on Windows) to batch-convert any mix of audio and video files at ~80&times; realtime:
+      </p>
+      <pre># Convert an entire folder of .mp3/.flac/.m4a music or .mp4/.mkv/.webm YouTube lectures to .AGA:
+python aga_batch_encode.py "C:\Media\Lectures_and_Music" -o "G:\aga_audio"
+
+# Spoken-Word Podcast / YouTube Lecture preset (13379 Hz = 41 min per 32 MiB + vocal clarity filter):
+python aga_batch_encode.py lecture_01.mp4 --voice --rate 13379 -o lecture_01.aga
+
+# Hi-Fi Music preset (21024 Hz + custom album cover):
+python aga_batch_encode.py album_track.flac --rate 21024 --cover cover.jpg -o album_track.aga</pre>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const themeBtn = document.getElementById('themeBtn');
+      themeBtn.addEventListener('click', function() {
+        document.body.classList.toggle('light-mode');
+        themeBtn.textContent = document.body.classList.contains('light-mode') ? 'Switch to Dark' : 'Switch to Light';
+      });
+
+      const canvas = document.getElementById('coverPreview');
+      const ctx = canvas.getContext('2d');
+      const statusBox = document.getElementById('statusBox');
+      const mediaInput = document.getElementById('mediaInput');
+      const coverInput = document.getElementById('coverInput');
+      let customCoverImg = null;
+
+      function drawDefaultCover(titleText, subText) {
+        const g = ctx.createLinearGradient(0, 0, 240, 160);
+        g.addColorStop(0, '#141829');
+        g.addColorStop(1, '#233252');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 240, 160);
+
+        ctx.fillStyle = '#0f121e';
+        ctx.fillRect(0, 0, 240, 24);
+        ctx.fillRect(0, 136, 240, 24);
+
+        ctx.strokeStyle = '#689d6a';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(8, 28, 224, 104);
+
+        ctx.fillStyle = '#8ab4f8';
+        ctx.font = 'bold 11px monospace';
+        ctx.fillText('ARGIE .AGA AUDIO STUDIO v5.0e', 16, 16);
+
+        ctx.fillStyle = '#e6e4df';
+        ctx.font = 'bold 13px sans-serif';
+        const clean = (titleText || 'READY FOR .AGA AUDIO / VIDEO').slice(0, 26);
+        ctx.fillText(clean, 18, 72);
+
+        ctx.fillStyle = '#a39f96';
+        ctx.font = '11px monospace';
+        ctx.fillText(subText || '5x 60FPS GBA VISUALIZERS', 18, 96);
+        ctx.fillText('SELECT: CYCLE VIS  L/R: SEEK', 18, 152);
+      }
+
+      drawDefaultCover('DROP AUDIO OR VIDEO FILE', 'MP3/FLAC/WAV/MP4/WEBM/MKV');
+
+      coverInput.addEventListener('change', function() {
+        const f = coverInput.files && coverInput.files[0];
+        if (!f) { customCoverImg = null; return; }
+        const url = URL.createObjectURL(f);
+        const img = new Image();
+        img.onload = function() {
+          customCoverImg = img;
+          ctx.fillStyle = '#141622';
+          ctx.fillRect(0, 0, 240, 160);
+          const s = Math.min(240 / img.width, 160 / img.height);
+          const w = img.width * s, h = img.height * s;
+          ctx.drawImage(img, (240 - w) / 2, (160 - h) / 2, w, h);
+          URL.revokeObjectURL(url);
+        };
+        img.src = url;
+      });
+
+      async function captureCoverForFile(file) {
+        if (customCoverImg) {
+          ctx.fillStyle = '#141622';
+          ctx.fillRect(0, 0, 240, 160);
+          const s = Math.min(240 / customCoverImg.width, 160 / customCoverImg.height);
+          const w = customCoverImg.width * s, h = customCoverImg.height * s;
+          ctx.drawImage(customCoverImg, (240 - w) / 2, (160 - h) / 2, w, h);
+          return ctx.getImageData(0, 0, 240, 160);
+        }
+        const isVideo = /\.(mp4|webm|mkv|mov|avi|m4v)$/i.test(file.name) || (file.type && file.type.startsWith('video/'));
+        if (isVideo) {
+          try {
+            const imgData = await new Promise((resolve, reject) => {
+              const v = document.createElement('video');
+              v.muted = true;
+              v.playsInline = true;
+              const u = URL.createObjectURL(file);
+              const timer = setTimeout(() => { URL.revokeObjectURL(u); reject(new Error('timeout')); }, 4000);
+              v.onloadedmetadata = function() {
+                v.currentTime = Math.min(15, Math.max(0.5, (v.duration || 4) * 0.15));
+              };
+              v.onseeked = function() {
+                clearTimeout(timer);
+                ctx.fillStyle = '#141622';
+                ctx.fillRect(0, 0, 240, 160);
+                const vw = v.videoWidth || 240, vh = v.videoHeight || 160;
+                const s = Math.min(240 / vw, 160 / vh);
+                const w = vw * s, h = vh * s;
+                ctx.drawImage(v, (240 - w) / 2, (160 - h) / 2, w, h);
+                URL.revokeObjectURL(u);
+                resolve(ctx.getImageData(0, 0, 240, 160));
+              };
+              v.onerror = function() { clearTimeout(timer); URL.revokeObjectURL(u); reject(new Error('video err')); };
+              v.src = u;
+            });
+            return imgData;
+          } catch (e) {}
+        }
+        const stem = file.name.replace(/\.[^.]+$/, '');
+        drawDefaultCover(stem, isVideo ? 'VIDEO LECTURE / PODCAST' : 'AGA AUDIO + 60FPS VIS');
+        return ctx.getImageData(0, 0, 240, 160);
+      }
+
+      function encodeSingleKeyframeSlot(imgData) {
+        const W = 240, H = 160;
+        const rgba = imgData.data;
+        const modes = new Uint8Array(600);
+        const cells = [];
+
+        for (let cy = 0; cy < H; cy += 4) {
+          for (let cx = 0; cx < W; cx += 4) {
+            const pix = new Uint16Array(16);
+            const lum = new Int32Array(16);
+            let rSum = 0, gSum = 0, bSum = 0;
+            let minL = 999, maxL = -1, minIdx = 0, maxIdx = 0;
+            let k = 0;
+            for (let dy = 0; dy < 4; dy++) {
+              const rowBase = ((cy + dy) * W + cx) * 4;
+              for (let dx = 0; dx < 4; dx++, k++) {
+                const p = rowBase + dx * 4;
+                const r = rgba[p], g = rgba[p + 1], b = rgba[p + 2];
+                rSum += r; gSum += g; bSum += b;
+                const c555 = (r >> 3) | ((g >> 3) << 5) | ((b >> 3) << 10);
+                const l = (r * 77 + g * 150 + b * 29) >> 8;
+                pix[k] = c555;
+                lum[k] = l;
+                if (l < minL) { minL = l; minIdx = k; }
+                if (l > maxL) { maxL = l; maxIdx = k; }
+              }
+            }
+            const avgC = ((rSum >> 4) >> 3) | (((gSum >> 4) >> 3) << 5) | (((bSum >> 4) >> 3) << 10);
+            const span = maxL - minL;
+            if (span <= 10) {
+              cells.push({ span: 0, c0: avgC, c1: avgC, mask: 0 });
+            } else {
+              const c0 = pix[minIdx], c1 = pix[maxIdx];
+              const mid = (minL + maxL) >> 1;
+              let mask = 0;
+              for (let b = 0; b < 16; b++) {
+                if (lum[b] > mid) mask |= (1 << b);
+              }
+              cells.push({ span: span, c0: c0, c1: c1, mask: mask });
+            }
+          }
+        }
+
+        // Cap m=2 cells to top 1000 highest-contrast cells so frameBlob <= 9,400 bytes (< 10,240 byte g_frame_buf)
+        const spans = [];
+        for (let i = 0; i < cells.length; i++) {
+          if (cells[i].span > 0) spans.push(cells[i].span);
+        }
+        spans.sort((a, b) => b - a);
+        const thr = (spans.length > 1000) ? spans[999] : 1;
+
+        const payloadWords = [];
+        for (let idx = 0; idx < cells.length; idx++) {
+          const c = cells[idx];
+          if (c.span >= thr && c.span > 0) {
+            modes[idx >> 2] |= (2 << ((idx & 3) << 1));
+            payloadWords.push(c.c0 & 0xFFFF, c.c1 & 0xFFFF, c.mask & 0xFFFF);
+          } else {
+            modes[idx >> 2] |= (1 << ((idx & 3) << 1));
+            payloadWords.push(c.c0 & 0xFFFF);
+          }
+        }
+
+        const rawLen = 600 + payloadWords.length * 2;
+        const paddedLen = (rawLen + 15) & ~15;
+        const out = new Uint8Array(paddedLen);
+        out.set(modes, 0);
+        const dv = new DataView(out.buffer);
+        for (let i = 0; i < payloadWords.length; i++) {
+          dv.setUint16(600 + i * 2, payloadWords[i], true);
+        }
+        return out;
+      }
+
+      async function buildAgaBytesForFile(file, targetRate, gainMode) {
+        statusBox.textContent = 'Reading & decoding audio stream from ' + file.name + ' ...';
+        const imgData = await captureCoverForFile(file);
+        const frameBlob = encodeSingleKeyframeSlot(imgData);
+
+        const arrBuf = await file.arrayBuffer();
+        const actx = new (window.AudioContext || window.webkitAudioContext)();
+        let audioBuf;
+        try {
+          audioBuf = await actx.decodeAudioData(arrBuf);
+        } finally {
+          if (actx.close) actx.close();
+        }
+
+        const dur = audioBuf.duration;
+        const outLen = Math.max(16, Math.floor(dur * targetRate));
+        const offCtx = new OfflineAudioContext(1, outLen, targetRate);
+        const src = offCtx.createBufferSource();
+        src.buffer = audioBuf;
+
+        if (gainMode === 'voice') {
+          const hp = offCtx.createBiquadFilter();
+          hp.type = 'highpass';
+          hp.frequency.value = 85;
+          const comp = offCtx.createDynamicsCompressor();
+          comp.threshold.value = -26;
+          comp.knee.value = 18;
+          comp.ratio.value = 4.5;
+          comp.attack.value = 0.005;
+          comp.release.value = 0.18;
+          src.connect(hp);
+          hp.connect(comp);
+          comp.connect(offCtx.destination);
+        } else {
+          src.connect(offCtx.destination);
+        }
+        src.start(0);
+        const rendered = await offCtx.startRendering();
+        const ch = rendered.getChannelData(0);
+
+        let peak = 0.01;
+        for (let i = 0; i < ch.length; i++) {
+          const a = Math.abs(ch[i]);
+          if (a > peak) peak = a;
+        }
+        const scale = (gainMode === 'raw') ? 1.0 : Math.min(2.8, 0.94 / peak);
+
+        const fps = 15;
+        const totalFrames = Math.max(1, Math.round((ch.length / targetRate) * fps));
+        const vpf = Math.max(1, Math.round(60 / fps));
+        const kfInt = 1;
+        const seek15 = 15 * fps;
+        const seek30 = 30 * fps;
+        const audioStep = Math.max(32, Math.round(targetRate / 60));
+        const timer0Reload = (65536 - Math.round(16777216 / targetRate)) & 0xFFFF;
+
+        const neededAudio = ((Math.ceil((totalFrames * targetRate) / fps) + 4096 + 15) & ~15);
+        const pcmLen = Math.max(neededAudio, (ch.length + 4096 + 15) & ~15);
+        const pcm = new Uint8Array(pcmLen);
+        for (let i = 0; i < ch.length; i++) {
+          let v = Math.round(ch[i] * scale * 127);
+          if (v > 127) v = 127;
+          if (v < -128) v = -128;
+          pcm[i] = v & 0xFF;
+        }
+        // Write "ARV45OK!" tail marker
+        const sig = [0x41, 0x52, 0x56, 0x34, 0x35, 0x4F, 0x4B, 0x21];
+        if (pcmLen >= 16) {
+          for (let k = 0; k < 8; k++) pcm[pcmLen - 16 + k] = sig[k];
+        }
+
+        // Exact 40-byte AgvHeaderFixed (<10I) + 16-byte aligned byte-offset index table
+        const hdrWords = 10 + totalFrames;
+        const hdrBytes = hdrWords * 4;
+        const dataStart = (hdrBytes + 15) & ~15;
+        const singleOffWord = (dataStart | 0x80000000) >>> 0;
+        const audioOff = dataStart + frameBlob.length;
+        const totalSize = audioOff + pcm.length;
+
+        const out = new Uint8Array(totalSize);
+        const dv = new DataView(out.buffer);
+        // 40-byte AgvHeaderFixed: magic, total_frames, vpf, audio_rate, audio_step, audio_offset, kf_int, seek15, seek30, timer0_reload
+        dv.setUint32(0, 0x31564741, true); // "AGV1"
+        dv.setUint32(4, totalFrames, true);
+        dv.setUint32(8, vpf, true);
+        dv.setUint32(12, targetRate, true);
+        dv.setUint32(16, audioStep, true);
+        dv.setUint32(20, audioOff, true);
+        dv.setUint32(24, kfInt, true);
+        dv.setUint32(28, seek15, true);
+        dv.setUint32(32, seek30, true);
+        dv.setUint32(36, timer0Reload, true);
+
+        for (let i = 0; i < totalFrames; i++) {
+          dv.setUint32(40 + i * 4, singleOffWord, true);
+        }
+        out.set(frameBlob, dataStart);
+        out.set(pcm, audioOff);
+        return { bytes: out, dur: dur };
+      }
+
+      function triggerDownload(bytes, filename) {
+        const blob = new Blob([bytes], { type: 'application/octet-stream' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+      }
+
+      document.getElementById('convertAgaBtn').addEventListener('click', async function() {
+        const files = mediaInput.files;
+        if (!files || !files.length) {
+          statusBox.textContent = 'Please select at least one audio or video file first.';
+          return;
+        }
+        const rate = parseInt(document.getElementById('rateSelect').value, 10) || 16384;
+        const gainMode = document.getElementById('gainSelect').value;
+
+        for (let i = 0; i < files.length; i++) {
+          const f = files[i];
+          try {
+            const t0 = performance.now();
+            const res = await buildAgaBytesForFile(f, rate, gainMode);
+            const stem = f.name.replace(/\.[^.]+$/, '');
+            const outName = stem + '.aga';
+            triggerDownload(res.bytes, outName);
+            const mb = (res.bytes.length / (1024 * 1024)).toFixed(2);
+            const dt = ((performance.now() - t0) / 1000).toFixed(2);
+            statusBox.textContent = '[OK] (' + (i + 1) + '/' + files.length + ') ' + outName + ' (' + mb + ' MiB, ' + res.dur.toFixed(1) + 's @ ' + rate + ' Hz) converted in ' + dt + 's!';
+          } catch (err) {
+            statusBox.textContent = '[ERROR] Failed to convert ' + f.name + ': ' + err.message;
+          }
+        }
+      });
+
+      document.getElementById('convertGbaBtn').addEventListener('click', async function() {
+        const files = mediaInput.files;
+        if (!files || !files.length) {
+          statusBox.textContent = 'Please select an audio or video file first.';
+          return;
+        }
+        const f = files[0];
+        const rate = parseInt(document.getElementById('rateSelect').value, 10) || 16384;
+        const gainMode = document.getElementById('gainSelect').value;
+        try {
+          const res = await buildAgaBytesForFile(f, rate, gainMode);
+          statusBox.textContent = 'Fetching argie_ezflash_aga_player.gba base ROM (128 KB engine)...';
+          const resp = await fetch('argie_ezflash_aga_player.gba?v=5.0d');
+          const romBuf = new Uint8Array(await resp.arrayBuffer());
+          const baseCore = romBuf.slice(0, 0x20000);
+          const totalLen = Math.max(262160, 0x20000 + res.bytes.length);
+          if (totalLen > 33554432) {
+            statusBox.textContent = 'Track is >32 MiB (' + (totalLen / 1048576).toFixed(1) + ' MiB) — downloading as .AGA SD file instead (supports up to 4 GB on SD!).';
+            triggerDownload(res.bytes, f.name.replace(/\.[^.]+$/, '') + '.aga');
+            return;
+          }
+          const gbaOut = new Uint8Array(totalLen);
+          gbaOut.fill(0xFF);
+          gbaOut.set(baseCore, 0);
+          gbaOut.set(res.bytes, 0x20000);
+          const stem = f.name.replace(/\.[^.]+$/, '');
+          triggerDownload(gbaOut, stem + '_aga_visualizer.gba');
+          statusBox.textContent = '[OK] Built standalone ROM: ' + stem + '_aga_visualizer.gba (' + (gbaOut.length / 1048576).toFixed(2) + ' MiB)!';
+        } catch (err) {
+          statusBox.textContent = '[ERROR] ' + err.message;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
