@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GBA Video & .ASS/.MKV Hardsub Studio + Meteo 15s/30s Seek & SRAM Patcher (v3.4)</title>
+  <style>
+    :root {
+      --bg: #161618;
+      --surface: #1f1f22;
+      --surface-alt: #252529;
+      --text: #e6e4df;
+      --muted: #a39f96;
+      --border: #2e2e33;
+      --accent: #8ab4f8;
+      --ok: #689d6a;
+      --warn: #d79921;
+      --code-bg: #121214;
+    }
+    body.light-mode {
+      --bg: #f6f4f0;
+      --surface: #ffffff;
+      --surface-alt: #eeebe4;
+      --text: #1c1b18;
+      --muted: #5c5850;
+      --border: #d8d3c8;
+      --accent: #1a5fb4;
+      --ok: #2d6a30;
+      --warn: #9a6700;
+      --code-bg: #f0ede6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px 20px 64px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.55;
+    }
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    h1 {
+      font-size: 1.45rem;
+      margin: 0 0 6px 0;
+      font-weight: 600;
+    }
+    h2 {
+      font-size: 1.12rem;
+      margin: 0 0 10px 0;
+      font-weight: 600;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.94rem;
+      margin: 0;
+    }
+    a {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+    button, .btn {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+    button:hover, .btn:hover {
+      border-color: var(--accent);
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .mode-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 680px) {
+      .mode-selector { grid-template-columns: 1fr; }
+    }
+    .mode-option {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 6px;
+      padding: 12px 14px;
+      cursor: pointer;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .mode-option.active {
+      border-color: var(--ok);
+      background: rgba(104, 157, 106, 0.08);
+    }
+    .mode-option input {
+      margin-top: 4px;
+    }
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 8px;
+      padding: 28px 20px;
+      text-align: center;
+      background: var(--surface-alt);
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--accent);
+    }
+    .status-list {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .status-item {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .status-ok {
+      color: var(--ok);
+      font-weight: 600;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin-top: 10px;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      color: var(--muted);
+      font-weight: 600;
+    }
+    code, pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.84rem;
+      background: var(--code-bg);
+      border-radius: 4px;
+    }
+    code { padding: 2px 5px; }
+    pre {
+      padding: 12px 14px;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      margin: 10px 0 0;
+    }
+    .downloads-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:8px;padding:9px 12px;margin-bottom:16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12px;">
+  <span style="font-weight:700;color:var(--text);">Saved Builds (Compare Any Version):</span>
+  <a href="gba-video-studio-v37.html" style="padding:4px 9px;border-radius:5px;text-decoration:none;background:var(--surface);color:var(--text);border:1px solid var(--border);">v3.8 Classic 1x1 (7d73ab0)</a>
+  <a href="gba-video-studio-v53.html" style="padding:4px 9px;border-radius:5px;text-decoration:none;background:var(--surface);color:var(--text);border:1px solid var(--border);">v5.3 Pre-Rollback (50e436f)</a>
+  <a href="gba-video-studio-v38a.html" style="padding:4px 9px;border-radius:5px;text-decoration:none;background:var(--surface);color:var(--text);border:1px solid var(--border);">v3.8a EWRAM Initial (3f852c3)</a>
+  <a href="gba-video-studio-ewram.html" style="padding:4px 9px;border-radius:5px;text-decoration:none;background:#2b3a4a;color:#8ab4f8;border:1px solid #8ab4f8;font-weight:700;">v3.9 EWRAM + TATE + .GBA Auto-Chain + SD v2.5 (Latest)</a>
+</div>
+    <header>
+      <div>
+        <h1>📄 EZ-FLASH .AGV Studio — Player v4.8 Docs & C Source <span class="badge">Player v4.8 · Hardware Architecture & Source Downloads</span></h1>
+        <p class="subtitle">
+          Technical documentation and bare-metal C source files for <a href="/gbc/ezflash-agv-encoder.html">EZ-FLASH .AGV Unlimited SD Video Studio</a> · <a href="/gbc/">← Back to Retro ROM Studio</a>
+        </p>
+      </div>
+      <button id="themeBtn" type="button">Switch to Light</button>
+    </header>
+    
+    <nav aria-label="GBA Video Suite Navigation" style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+      
+        <div style="flex:1; min-width:240px; background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:10px 12px; display:flex; flex-direction:column; justify-content:space-between; gap:6px;">
+          <a href="/gbc/gba-rom-encoder.html" style="font-weight:700; font-size:0.88rem; color:var(--text); text-decoration:none;">1. Universal .GBA Video Encoder (Any Flashcard)</a>
+          <div style="display:flex; gap:8px; align-items:center; font-size:0.79rem;">
+            <a href="/gbc/gba-rom-encoder.html" style="color:var(--link); font-weight:400;">▶ Open Tool</a>
+            <span style="color:var(--muted);">·</span>
+            <a href="/gbc/gba-rom-encoder-docs.html" style="color:var(--link); font-weight:400;">📄 Docs & Source</a>
+          </div>
+        </div>
+        <div style="flex:1; min-width:240px; background:var(--surface-alt); border:1px solid var(--ok); border-radius:6px; padding:10px 12px; display:flex; flex-direction:column; justify-content:space-between; gap:6px;">
+          <a href="/gbc/ezflash-agv-encoder.html" style="font-weight:700; font-size:0.88rem; color:var(--text); text-decoration:none;">2. EZ-FLASH .AGV SD Encoder + Player v4.8</a>
+          <div style="display:flex; gap:8px; align-items:center; font-size:0.79rem;">
+            <a href="/gbc/ezflash-agv-encoder.html" style="color:var(--link); font-weight:400;">▶ Open Tool</a>
+            <span style="color:var(--muted);">·</span>
+            <a href="/gbc/ezflash-agv-docs.html" style="color:var(--ok); font-weight:700;">📄 Docs & Source</a>
+          </div>
+        </div>
+        <div style="flex:1; min-width:240px; background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:10px 12px; display:flex; flex-direction:column; justify-content:space-between; gap:6px;">
+          <a href="/gbc/meteo-patcher.html" style="font-weight:700; font-size:0.88rem; color:var(--text); text-decoration:none;">3. Meteo 15s/30s Seek & SRAM Patcher</a>
+          <div style="display:flex; gap:8px; align-items:center; font-size:0.79rem;">
+            <a href="/gbc/meteo-patcher.html" style="color:var(--link); font-weight:400;">▶ Open Tool</a>
+            <span style="color:var(--muted);">·</span>
+            <a href="/gbc/meteo-patcher-docs.html" style="color:var(--link); font-weight:400;">📄 Docs & Downloads</a>
+          </div>
+        </div>
+    </nav>
+    
+    <section class="card" style="border-color:var(--ok);">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+        <h2 style="margin:0;">1. EZ-FLASH Omega / Omega DE SD Video Player (<code>v2.6</code>) — Downloads &amp; Controls</h2>
+        <a class="btn" href="/gbc/ezflash-agv-encoder.html" style="border-color:var(--ok); font-weight:600;">← Back to EZ-FLASH .AGV Encoder</a>
+      </div>
+      <p style="color:var(--muted); font-size:0.92rem; margin-top:0;">
+        Place <code>argie_ezflash_sd_player.gba</code> (<code>264 KB</code>, padded &gt;256 KB so emulators &amp; flashcards boot it as a Game Pak ROM) and your <code>.agv</code> or <code>.gba</code> video files anywhere on your EZ-FLASH Omega or Omega Definitive Edition microSD card (root, <code>/VIDEOS</code>, or <code>/MOVIES</code>).
+      </p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+        <a class="btn" href="/gbc/argie_ezflash_sd_player_v49.gba?v=4.9a" download="argie_ezflash_sd_player.gba" style="border-color:var(--ok); font-weight:700;">⬇ Download argie_ezflash_sd_player.gba (v4.9 ROM)</a>
+        <a class="btn" href="/gbc/player_sd.c" download="player_sd.c">📄 player_sd.c (v2.6 Engine)</a>
+        <a class="btn" href="/gbc/diskio.c" download="diskio.c">📄 diskio.c (EZ-FLASH SD Driver + SD_Disable)</a>
+        <a class="btn" href="/gbc/agv_batch_encode.py?v=4.7c" download="agv_batch_encode.py" style="border-color: var(--ok); font-weight:600;">🐍 Download agv_batch_encode.py (v4.7c Batch CLI)</a>
+        <a class="btn" href="/gbc/agv_encode_template.bat?v=4.7c" download="agv_encode_template.bat" style="border-color: var(--ok); font-weight:600;">⚙ Download agv_encode_template.bat (v4.7c .BAT)</a>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Playback Mode / Control</th><th>How It Works in Player v4.8</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>≤ 32 MiB .AGV &amp; .GBA (Zero Speaker Noise PSRAM Mode)</strong></td>
+            <td>Automatically preloads the video into EZ-FLASH Omega / Omega DE's 32 MiB linear PSRAM (mapped at <code>0x08000000</code> in <code>Rompage 0x200</code>) and calls <code>SD_Disable()</code> during playback so there is <strong>zero SD bus / speaker noise</strong> while watching or chaining episodes.</td>
+          </tr>
+          <tr>
+            <td><strong>&gt; 32 MiB .AGV (Unlimited SD Direct Mode, e.g. 200 MB+ Episodes)</strong></td>
+            <td>Preloads 32 MiB zero-noise PSRAM chapters (or streams directly from microSD) with <strong>21,024 Hz (<code>0xFCE2</code>) DirectSound PCM audio</strong> (pre-filtered at 48 kHz with an 8th-order anti-aliasing LPF, dynamic split-band <code>"S"</code> de-esser, 85 Hz sub-bass HPF, Meteo-matched 0.23 RMS loudness, and TPDF dithering) + 64 KB circular DMA1 ring buffer.</td>
+          </tr>
+          <tr>
+            <td><strong>SRAM Bookmark Save &amp; Auto-Resume (<code>*</code> Indicator)</strong></td>
+            <td>Preserves <code>saveMODE = 0x10</code> in <code>Send_FATbuffer</code> and switches cleanly to <code>Rompage 0x8002</code> + <code>SetRampage(0)</code> whenever saving/reading <code>0x0E000000</code> SRAM, plus keeps an EWRAM mirror across episode transitions. Shows <code>*</code> in the menu and <code>RES MM:SS</code> when a bookmark exists; press <strong>A</strong> to resume or <strong>START</strong> to play from <code>0:00</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>Controls During Playback</strong></td>
+            <td><strong>A / START:</strong> Pause &amp; save SRAM bookmark · <strong>D-Pad Right / Left:</strong> +15s / -15s seek · <strong>R / L Shoulders:</strong> +30s / -30s seek · <strong>SELECT:</strong> Progress Bar HUD · <strong>B (or B while paused):</strong> Save bookmark &amp; return to file browser · <strong>Auto-Chain:</strong> Automatically loads the next numbered episode when a part finishes.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+  </div>
+    <script>
+    const themeBtn = document.getElementById('themeBtn');
+    const saveLocalBtn = document.getElementById('btnSaveLocalHtml');
+    if (saveLocalBtn) {
+      saveLocalBtn.addEventListener('click', () => {
+        const htmlSource = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const blob = new Blob([htmlSource], { type: 'text/html;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'meteo-patcher.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      });
+    }
+    themeBtn.addEventListener('click', () => {
+      document.body.classList.toggle('light-mode');
+      themeBtn.textContent = document.body.classList.contains('light-mode') ? 'Switch to Dark' : 'Switch to Light';
+    });
+
+    const modeSramLabel = document.getElementById('modeSramLabel');
+    const modeNobuttonLabel = document.getElementById('modeNobuttonLabel');
+    document.querySelectorAll('input[name="patchMode"]').forEach(radio => {
+      radio.addEventListener('change', () => {
+        const mode = getSelectedMode();
+        modeSramLabel.classList.toggle('active', mode === 'sram');
+        modeNobuttonLabel.classList.toggle('active', mode === 'nobutton');
+      });
+    });
+
+    function getSelectedMode() {
+      const checked = document.querySelector('input[name="patchMode"]:checked');
+      return checked ? checked.value : 'sram';
+    }
+
+    function hexToBytes(hex) {
+      const out = new Uint8Array(hex.length / 2);
+      for (let i = 0; i < out.length; i++) {
+        out[i] = parseInt(hex.substr(i * 2, 2), 16);
+      }
+      return out;
+    }
+
+    const PROLOGUE_131 = hexToBytes('780f0003f34f2de90050a0e10c6090e40090a0e10610b0e1');
+    const PROLOGUE_140 = hexToBytes('fc110003f34f2de908d04de2007090e50c4080e20050a0e1');
+
+    const SIG_131_NOBUTTON = hexToBytes('400980e1b003d0e1001020e0001001e00010a0e30e0000ea');
+    const SIG_140_NOBUTTON = hexToBytes('400980e10000e0e3c30f10e3230000ea');
+
+    const ORIG_131_A8C8 = hexToBytes('0070a0e3000056e32d00009a0400a0e1cbfdffeb8ce01fe50040a0e104009ee5010850e304009ee51500003a010840e204008ee5000002ef0214a0e30103a0e3d41080e50614a0e3d81080e52113a0e34b1c81e2dc1080e5400980e1b003d0e1001028e0001001e00118b0e10e00000a0efdffeb0100a0e308d08de2f04fbde81eff2fe1010850e30300002a000002ef04009ee5010850e3fbffff3a04009ee5010840e204008ee5e2ffffea0080a0e1010087e20078a0e12778a0e1060057e1d1ffff3af9fcffeb04109de5000051e3c1ffff1a0000a0e308d08de2f04fbde81eff2fe11eff2fe10133a0e3023c83e2002093e5221802e0020a11e2feffff1a0020a0e3010011e22200001a042082e2020011e21f00001a042082e2040011e21c00001a042082e2080011e21900001a042082e2100011e21600001a042082e2200011e21300001a042082e2400011e21000001a042082e2800011e20d00001a042082e2010c11e20a00001a042082e2020c11e20700001a042082e2010b11e20400001a042082e2020b11e20100001a042082e2010a11e2b200c3e108109fe5021081e0000091e510ff2fe1800f0003000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000780e0003780e0003780e0003780e0003780e0003780e0003780e0003780e0003780e0003780e0003780e0003780e0003780e0003');
+    const ORIG_140_AB3C = hexToBytes('060000eb0000a0e31f0000eb180000eb03d4a0e37fdc8de28c00a0e310ff2fe1a0009fe5000090e59c109fe5001091e5b000c1e194009fe5000090e590109fe5001091e5b000c1e188009fe5000090e584109fe5001091e5b000c1e17c009fe5000090e578109fe5001091e5b000c1e11eff2fe16c009fe5000090e568109fe5001091e5b000c1e11eff2fe15c109fe5001091e5b000c1e11eff2fe134d200004515000029d200007815000058150000c846fe092a2b0008b0480208264f04084a8efc09264d88099c100003b0100003a0100003b4100003a4100003b8100003a8100003bc100003ac100003c0100003c4100003020000eb0000a0e3200000ebbeffffeab4009fe53c0090e8100080e2001090e5b020c1e1041090e57dcfa0e3b030c1e101c05ce2fcffff1a041090e5b020c1e17dcfa0e3b040c1e101c05ce2fcffff1a001090e5b020c1e1041090e5b020c1e10c1090e5b040c1e1101090e5b030c1e1041090e57dcfa0e3b050c1e101c05ce2fcffff1a001090e5b020c1e11eff2fe138109fe5001091e5b000c1e11eff2fe1545300003412000078560000cdab0000a8ec30098a460208a8ec000800a8ec08');
+
+    const PATCHES_131_SRAM = [
+      [0x0148, hexToBytes('380e0000380e0003b40f0003007f0003180e0003')],
+      [0xA8C8, hexToBytes('230000eb000056e31b00009a0400a0e1cbfdffeb8ce01fe50040a0e104009ee5010850e30000023ffbffff3a010840e204008ee50103a0e3d43080e20214a0e30624a0e321e3a0e34bec8ee2064083e8017087e2013c80e2b003d3e1001028e0001001e00080a0e1012bb0e12c209f1512ff2f11060057e1e3ffff3a0110b0e3f9ffffea023c80e20100a0e3b200c3e1b5ffffea00009fe510ff2fe16da900089da9000800274046800800d27047f243b4b484b0002100f086f809d1039b04b04d4a00205080ff32013210804b4d49e008b076e0032212023932114271d0f243b4b400225a80ff3301331a800922114214d0b74201d300220392012100f063f83d4b188e41464140014080460922114204d0b7424dd3394d002315e0e12080003022114203d1400012011142e9d0334d6a6a5043030c00d101231120000101420bd1fb1a00d2002300274c465046594603c5083d0020a86204e0fb18701e834200d30300984647451ed228686968ab6a1a0c06d1012901d9b03001396a6a9b18f6e712049b1a03c5083dab624346d81bf02802d92088241804e02000184a00f011f804000137dee70020a860124b188e8046029d04b0802159800122120201219952104a104702b50e20000602aa0f2300f005f802aaf14313688b4204bd002904d1c15cd154013bfbd57047d15cc154013bfbd57047c04600010004540f0003d8040003080e00035352414d5f56313133000000')]
+    ];
+
+    const PATCHES_140_SRAM = [
+      [0xA8E4, hexToBytes('b093d0e1')],
+      [0xA90C, hexToBytes('8a0000eb')],
+      [0xA960, hexToBytes('018088e20103a0e3010c80e2b003d0e1001029e0001001e00090a0e1012bb0e17700001a070058e1')],
+      [0xAB3C, hexToBytes('08009fe510ff2fe104209fe512ff2fe1191000034f1000030020804648460221084200d17047fa4343463cb484b0002100f08ff809d1019b04b0524a00205080ff3201321080504d50e008b07fe003221202393211427ad0fa4343463cb4494b00225a80012424021a530922114215d0b84501d300220192012100f06af8414b188e49464140014081460922114205d0029cb84553d33c4d002318e0e12080003022114203d1400012011142e8d0029c354d6a6a5043030c00d101230a0041461120000102420cd1cb1a00d2002300218846059c0498594603c5083d0020a86204e0cb18781e834200d303009946c84520d228686968ab6a1a0c06d1012901d9b03001396a6a9b18f6e712049b1a03c5083dab624b464146581af02802d92088241804e02000194a00f012f8040001208044dce70020a860124b188e8146039d04b0802159800122120201219952104a104702b50e20000602aa0f2300f005f802aaf94313688b4204bd002904d1c15cd154013bfbd57047d15cc154013bfbd57047c04600010004d8110003d80400030c0f00035352414d5f56313133000000')]
+    ];
+
+    function findSubarray(haystack, needle) {
+      outer: for (let i = 0; i <= haystack.length - needle.length; i++) {
+        for (let j = 0; j < needle.length; j++) {
+          if (haystack[i + j] !== needle[j]) continue outer;
+        }
+        return i;
+      }
+      return -1;
+    }
+
+    function applyRecords(bytes, baseOffset, records) {
+      for (const [relOff, payload] of records) {
+        bytes.set(payload, baseOffset + relOff);
+      }
+    }
+
+    function patchBuffer(arrayBuffer, mode) {
+      const bytes = new Uint8Array(arrayBuffer.slice(0));
+
+      const idx131 = findSubarray(bytes, PROLOGUE_131);
+      if (idx131 !== -1) {
+        const romBase = idx131 - 0xA858;
+        if (mode === 'sram' && romBase >= 0) {
+          applyRecords(bytes, romBase, PATCHES_131_SRAM);
+          return {
+            bytes,
+            desc: `Meteo 1.3.1 v3 (+15s/-15s Right/Left, +30s/-30s R/L, START/A = Pause+SRAM Save, Hold B on boot = 0:00)`,
+            suffix: '_sram_pause'
+          };
+        } else {
+          if (romBase >= 0) {
+            bytes.set(hexToBytes('b40f00000000000000000000007f00037c0e0003'), romBase + 0x0148);
+            bytes.set(ORIG_131_A8C8, romBase + 0xA8C8);
+          }
+          bytes.set(SIG_131_NOBUTTON, romBase + 0xA920);
+          return { bytes, desc: `Meteo 1.3.1 Classic No-Button-Reset`, suffix: '_nobuttons' };
+        }
+      }
+
+      const idx140 = findSubarray(bytes, PROLOGUE_140);
+      if (idx140 !== -1) {
+        const romBase = idx140 - 0xA890;
+        if (mode === 'sram' && romBase >= 0) {
+          applyRecords(bytes, romBase, PATCHES_140_SRAM);
+          return {
+            bytes,
+            desc: `Meteo 1.4.0/1.5.0 v3 (+15s/-15s Right/Left, +30s/-30s R/L, START/A = Pause+SRAM Save, Hold B on boot = 0:00)`,
+            suffix: '_sram_pause'
+          };
+        } else {
+          if (romBase >= 0) {
+            bytes.set(ORIG_140_AB3C, romBase + 0xAB3C);
+          }
+          bytes.set(hexToBytes('0090e0e3'), romBase + 0xA8E4);
+          bytes.set(SIG_140_NOBUTTON, romBase + 0xA960);
+          return { bytes, desc: `Meteo 1.4.0/1.5.0 Classic No-Button-Reset`, suffix: '_nobuttons' };
+        }
+      }
+
+      if (bytes.length === 85504 && bytes[0x123f9] === 0x10 && (bytes[0x123fa] === 0x28 || bytes[0x123fa] === 0x20)) {
+        bytes[0x123fa] = 0x20;
+        return {
+          bytes,
+          desc: `Meteo 1.3.1 UPX-Packed EXE No-Button-Reset (Drop generated .gba ROMs here in Mode A to add 15s/30s Seek + SRAM Pause+Resume!)`,
+          suffix: '_nobuttons'
+        };
+      }
+
+      if (bytes.length >= 0x2028 && bytes[0x2000] === 0x41 && bytes[0x2001] === 0x47 && bytes[0x2002] === 0x56 && bytes[0x2003] === 0x31) {
+        const bin = atob("LgAA6gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEFSR09OVklEVjMxAEFHVkUwMZYAAAAAAAAAAAAAuQAAEgCg4wDwIeFE0J/lHwCg4wDwIeE80J/lPACf5TwQn+U8IJ/lAgBR4QQwkLQEMIG0+///uiwAn+UsEJ/lACCg4wEAUOEEIIC0/P//uhwAn+UQ/y/hoH8AAwB/AANcAgAIAAAAA4AIAAOACAADgAgAA5ADAAMBIFHiHv8vATYAADoBAFDhIgAAmgIAEeEjAAAKDgIR44ERoAEIMKADATCgEwECUeMAAFExARKgMQMyoDH6//86AgFR4wAAUTGBEKAxgzCgMfr//zoAIKDjAQBQ4QEAQCADIIIhoQBQ4aEAQCCjIIIhIQFQ4SEBQCAjIYIhoQFQ4aEBQCCjIYIhAABQ4yMysBEhEqAR7///GgIAoOEe/y/hAQCgAwAAoBMe/y/hAQhR4yEYoCEQIKAjACCgMwEMUeMhFKAhCCCCIhAAUeMhEqAhBCCCIgQAUeMDIIKCoSCCkDACoOEe/y/hAABQ4wAA4BMHAADqAABR4/r//woDQC3pvv//6wZAveiSAAPgAxBB4B7/L+Ee/y/hU1JBTV9WMTEzAAAAAAAAACEkoOEhOKDhDgSA4v/AAeL/IALi/zAD4iEcoOEAwMDlASDA5QIwwOUDEMDlHv8v4Q4EgOIAINDlARDQ5QIw0OUDOKDhAwDQ5QE0g+ECMIPhAAyD4R7/L+HwQS3pAVOg4wBwoONgQJ/luIHd4QBgoOHEcIXlkgEA4LJwxOEDEKDhtnDE4fsBAOuEIKDjgDCg4zgQn+UDAMDjshjF4TDAn+UwEJ/lAGCG4LxgheXAwIXlxBCF5bRwxOG2IMThsIDE4bIwxOHwQb3oHv8v4QABAAQOCwAAoAAABAQAQLYONKDjWiDg4wggw+UJIMPlCiDD5Qsgw+Ue/y/hDjSg4wAgoOMEIMPlBSDD5QYgw+UHIMPlHv8v4Q40oONUIKDjTgCg40kQoOMAAMPlASDD5QIQw+UDIMPlHv8v4RBALekAQKDh8///6wQQoOEEAKDjq///6wwQn+UIAKDjBBAh4BBAveim///qpaWlpRBALeno///r4P//6xBAvejX///qBjSg4/BPLekAwKDjPFCg4wBgoOEc0E3iBDCN5QGgoOGWH4DiBACd5QCgjeUAMKDhPCBF4h4OgOIZAADqAQBe4yoAAAoCAF7jKwAACrBw0eGyQNHhtODR4bbA0eEHeIfhBEiE4Q7ojuEMiIzhAHCD5QRAg+XgcYPl5EGD5cDjg+XEg4PloOWD5aSFg+UIEIHiASCC4gUAUuEIMIPiCACA4k8AAApC4dbngkCg4QZABOJe5KDhA+Ae4t///xoA4J3lAABe4wzojOHw//8KAOCD5QTgg+UA4IDlBOCA5cDjg+XE44PloOWD5aTlg+Xn///qssDR4AzojOHz///qsMDR4bJA0eG04NHhBLiM4Qx4hOEESIThELCN5RRAjeUMiIzhA7AO4gxADuIYoI3iCICN5QxwjeULsYrgGECE4hCwG+UEQI3gEEAU5QCwg+UutKDhLpGg4S6CoOEuc6DhDLAL4gRAg+UuRaDhGKCL4gyQCeIMgAjiDHAH4gxABOIKsI3gGJCJ4hiAiOIYcIfiLueg4RhAhOIYoI3iCZCN4AiAjeAHcI3gBECN4A7hiuAQkBnlEIAY5RBwF+UQsBvlEEAU5RDgHuXgkYPl5IGD5cBzg+XEs4PloEWD5aTlg+UGEIHiqv//6gQwneUgAJ/lHj2D4gAAU+EAoJ3lBDCN5TxQguKH//8aHNCN4vBPvege/y/hACwBBgEzoOOgJJ/loBSf5QDAkuWcBJ/lAQBc4ZjEn+WYFJ/ltMDA4bAQw+EJAAAKtiDT4Z8AUuP8//+KtiDT4Z8AUuP5//+KtiDT4Z8AUuP5//+a9f//6ggQkuUMAJLlXDSf5QAAUeMDEKADAABQ4wMAoAGASC3pGOCS5TzQTeIAAF7jFACN5Q4AoBEUAKADFDCS5QIzg+IoAI3lBACS5SAwjeUcMJLlAABT4yQAjeUsMI3l1QAACiAgkuUAAFLjli+gA0oAU+MwII3l1gAAijwAUeMUMKCDDDCNhdgAAJoBM6DjgCCg4wCQoOO0KMPhsJjD4bQzn+UkIJPlxDOf5cQTn+UJAFLhsDPT4QEgoAEDMODhAiig4SIooOEDW6DhAgAT4hwgjeUlW6DhtQAAGtv+/+uUM5/lAwBQ4cYAAAoAkKDjATOg47Yg0+GfAFLj/P//igEzoOO2INPhnwBS4/z//5ocMJ3lFCCd5QAwjeUJEKDhDDCd5SAAneXS/v/rAUOg4wCwoOEkIJ3lNGOf5QEgQuK0MNbhNIOf5TQgjeUQMI3lBDOf5QoQieIBEZPnoX+g4QIRweMCA4HiBxCg4Qr//+sAAFfjEDCd5QUAAAoJAKDhKBCd5cEAAOsAAFHjEDCd5XsAAAoUAJ3lEDCN5QEwieKTAADgDBCd5RgwjeW5AADrAKCg4RAwneW2INThnwBS4/z//4q2INThnwBS4/z//5q0ENbhsCPW4QMwQeACIMjhBXDC4QM4oOEIABfjIzig4QOwi+ACUKABATCgARoAABozDhfjfQAAGgoAW+Hp//86GCCd5SQQneUBAFLhApCgMcn//zrX/v/rtjDU4Z8AU+P8//+KtjDU4Z8AU+P8//+aHDCd5QAQoOMAMI3lFCCd5QwwneUgAJ3lhv7/6wCQoOMAsKDhtDDW4bf//+oJAKDhECCN5bf+/+sAMKDjECCd5cQwhOWyMMbhtjDG4bYw1OGfAFPj/P//irYw1OGfAFPj/P//mrBT1uEFUMjhAiDF4QgAEuMDAAAaMw4S4wsAABoFIKDh8P//6hwwneUUIJ3lADCN5RgQneUMMJ3lIACd5WT+/+u0MNbhALCg4cP//+oCEKDhEAAR4xwAAAosMJ3lA5CJ4CQgneXJD8nhNDCd5SiQneUCAFDhCRCg4QMAoCFcAADrkAkJ4AkAoOGJ/v/rtjDU4Z8AU+P8//+KtjDU4Z8AU+P8//+aHDCd5QkQoOEAMI3lFCCd5QwwneUgAJ3lRP7/67Qw1uEAsKDhdv//6iAAEeMGAAAKLDCd5QOQSeDf///qCQCg4XL+/+sQMJ3lf///6gEMEeMwMJ0VA5CJENf//xoCDBHjMDCdFQOQSRDT///qc/7/60z//+ogMJLlAABT4zAwjeWWP6ADMDCNBUs/oOMsMI3lpDCf5SwAneWQE4LgojGg4QwwjeUm///qPACg4ycAAOsMAI3lIv//6gcQoOG6///qBACg4w/+/+sAQKDhCACg4wz+/+tkMJ/lBDAj4AAQQ+AkIJ3lADBx4gEwo+AEAFLhADCgkwAAU+Mp//8KKJCd5QQAoOEJEKDhEAAA65AJCeAk///qACAACEFHVjEAAgAEF0MAAAMEAAAQKQAAAAEABMT5AABOVElU/wMAAImIiIilpaWlAAAAAATwH+UoAgAIBPAf5TQBAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=");
+        const newStub = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) newStub[i] = bin.charCodeAt(i);
+        for (let i = 0xA0; i < 0xAC; i++) newStub[i] = bytes[i];
+        let chk = 0;
+        for (let i = 0xA0; i < 0xBD; i++) chk = (chk - newStub[i]) & 0xFF;
+        newStub[0xBD] = (chk - 0x19) & 0xFF;
+        bytes.set(newStub, 0);
+        return {
+          bytes,
+          desc: `AGV1 GBA Video ROM upgraded to v3.2 Continuous-DMA Audio + Hardware Timer 1 Sample Sync + Direct-VRAM Decoder!`,
+          suffix: '_v32_smooth_audio'
+        };
+      }
+
+      throw new Error('Unrecognized Meteo ROM or EXE binary.');
+    }
+
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('fileInput');
+    const statusList = document.getElementById('statusList');
+
+    dropzone.addEventListener('click', () => fileInput.click());
+    dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('dragover'); });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+    dropzone.addEventListener('drop', e => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+      handleFiles(e.dataTransfer.files);
+    });
+    fileInput.addEventListener('change', e => handleFiles(e.target.files));
+
+    async function handleFiles(files) {
+      const mode = getSelectedMode();
+      for (const file of files) {
+        const item = document.createElement('div');
+        item.className = 'status-item';
+        try {
+          const buf = await file.arrayBuffer();
+          const res = patchBuffer(buf, mode);
+          const dotIdx = file.name.lastIndexOf('.');
+          const outName = dotIdx !== -1
+            ? file.name.slice(0, dotIdx) + res.suffix + file.name.slice(dotIdx)
+            : file.name + res.suffix;
+          const blob = new Blob([res.bytes], { type: 'application/octet-stream' });
+          const url = URL.createObjectURL(blob);
+          item.innerHTML = `
+            <div>
+              <span class="status-ok">✓ Patched:</span> <code>${outName}</code>
+              <div style="color: var(--muted); font-size: 0.84rem; margin-top: 2px;">${res.desc}</div>
+            </div>
+            <a class="btn" href="${url}" download="${outName}">Download ${outName}</a>
+          `;
+        } catch (err) {
+          item.innerHTML = `<div><strong style="color:#e06c75;">✗ ${file.name}:</strong> ${err.message}</div>`;
+        }
+        statusList.prepend(item);
+      }
+    }
+  </script>
+
+</body>
+</html>

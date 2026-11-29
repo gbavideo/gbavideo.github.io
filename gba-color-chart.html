@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>24-Patch GBA &amp; GBA Micro vs. iPad Color Calibration Studio + Player v4.9</title>
+  <style>
+    :root {
+      --bg: #161618;
+      --card: #1f1f22;
+      --tray: #26262a;
+      --text: #e6e4df;
+      --muted: #a39f96;
+      --border: #2e2e33;
+      --accent: #8ab4f8;
+      --green: #689d6a;
+      --amber: #e8a33d;
+    }
+    body.light {
+      --bg: #f5f3ee;
+      --card: #ffffff;
+      --tray: #eae6dd;
+      --text: #1c1c1e;
+      --muted: #5c5952;
+      --border: #d4cfc4;
+      --accent: #1b56b3;
+      --green: #2d6a31;
+      --amber: #b36b00;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    h1 { font-size: 1.35rem; margin: 0; }
+    h2 { font-size: 1.08rem; margin: 0 0 8px 0; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.22);
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    a.btn, button.btn, label.btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--tray);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-size: 0.87rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    a.btn.primary, button.btn.primary, label.btn.primary {
+      background: #233824;
+      border-color: var(--green);
+      color: #dff5e0;
+    }
+    a.btn.amber, button.btn.amber {
+      background: #352915;
+      border-color: var(--amber);
+      color: #fce5be;
+    }
+    body.light a.btn.primary, body.light button.btn.primary, body.light label.btn.primary {
+      background: #2d6a31;
+      color: #ffffff;
+    }
+    body.light a.btn.amber, body.light button.btn.amber {
+      background: #8f5600;
+      color: #ffffff;
+    }
+    .chart-stage {
+      background: #000000;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+      position: relative;
+    }
+    .chart-stage img {
+      width: 100%;
+      max-width: 960px;
+      height: auto;
+      image-rendering: pixelated;
+      display: block;
+      margin: 0 auto;
+      border: 1px solid #333;
+    }
+    /* GBA-Sized (~61x41 mm) Edge-Dock Overlay */
+    #edgeDockOverlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #08080a;
+      z-index: 9999;
+    }
+    #edgeDockControls {
+      position: fixed;
+      z-index: 10001;
+      background: rgba(24, 24, 28, 0.94);
+      border: 1px solid #444;
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: #e6e4df;
+      font-size: 0.82rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.6);
+    }
+    #edgeDockChartBox {
+      position: fixed;
+      z-index: 10000;
+      background: #000;
+      border: 2px solid #ffffff;
+      padding: 0;
+      line-height: 0;
+    }
+    #edgeDockChartBox img {
+      width: 100%;
+      height: auto;
+      image-rendering: pixelated;
+      display: block;
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 860px) {
+      .cal-grid { grid-template-columns: 1fr; }
+    }
+    .canvas-box {
+      background: #0c0c0e;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    #photoCanvas {
+      max-width: 100%;
+      height: auto;
+      cursor: crosshair;
+      display: block;
+      margin: 0 auto;
+      touch-action: none;
+    }
+    .tray-box {
+      background: var(--tray);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 0.85rem;
+    }
+    .ctrl-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    select, input[type="number"], input[type="text"] {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 0.84rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      margin-top: 8px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: left;
+    }
+    th { background: var(--tray); }
+    .swatch {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      vertical-align: middle;
+      margin-right: 6px;
+      border: 1px solid rgba(255,255,255,0.28);
+    }
+    code, pre {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 0.81rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    pre {
+      padding: 10px;
+      overflow-x: auto;
+      margin: 6px 0 0 0;
+    }
+  </style>
+</head>
+<body>
+  <!-- GBA-Sized (~61x41mm) Edge-Dock Mode Overlay -->
+  <div id="edgeDockOverlay">
+    <div id="edgeDockControls" style="top:14px; left:14px;">
+      <strong>GBA-Sized Edge Mode (~61×41 mm)</strong>
+      <label>Dock Edge:
+        <select id="dockSideSel" onchange="updateEdgeDockLayout()">
+          <option value="right" selected>Right Edge (Hold GBA on Right)</option>
+          <option value="left">Left Edge (Hold GBA on Left)</option>
+          <option value="bottom">Bottom Edge (Hold GBA Below)</option>
+          <option value="top">Top Edge (Hold GBA Above)</option>
+        </select>
+      </label>
+      <label>Size:
+        <input type="range" id="dockWidthRange" min="160" max="600" value="304" oninput="updateEdgeDockLayout()" style="vertical-align:middle; width:120px;" />
+        <span id="dockWidthVal">304 px (~61×41 mm)</span>
+      </label>
+      <button class="btn" onclick="setDockPreset(304)">2.9&quot; GBA / GBA SP (~61 mm)</button>
+      <button class="btn" onclick="setDockPreset(204)">2.0&quot; GBA Micro (~41 mm)</button>
+      <button class="btn primary" onclick="closeEdgeDock()">Exit Edge Mode</button>
+    </div>
+    <div id="edgeDockChartBox">
+      <img src="gba_color_chart_960x640.png" alt="GBA-Sized Edge-Docked 24-Patch Chart" />
+    </div>
+  </div>
+
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>24-Patch GBA &amp; GBA Micro Color Calibration Studio + Player v4.9</h1>
+        <div class="sub">GBA-Sized (~61×41 mm) iPad Edge-Dock Mode &bull; Player v4.9 with <code>LOOP 1 VIDEO</code> &amp; Real-Time IWRAM <code>BGR555</code> Color LUT &bull; In-Browser Photo Calibrator</div>
+      </div>
+      <div class="btn-row" style="margin-bottom:0;">
+        <a class="btn" href="ezflash-agv-encoder.html?v=4.9">&larr; Back to .AGV Studio</a>
+        <button class="btn" id="themeBtn" onclick="document.body.classList.toggle('light')">Switch to Light</button>
+      </div>
+    </header>
+
+    <!-- 1. Downloads & Edge-Dock Controls -->
+    <div class="card">
+      <div class="btn-row">
+        <button class="btn amber" onclick="openEdgeDock()">&#x1F4CF; GBA-Sized Edge Mode (~61×41 mm / 2.0&quot; Micro)</button>
+        <button class="btn" onclick="toggleFullscreenChart()">&#x26F6; Fullscreen Reference Chart</button>
+        <a class="btn primary" href="argie_ezflash_sd_player_v49.gba?v=4.9" download="argie_ezflash_sd_player_v49.gba">&#x2B07; Download Player v4.9 (.GBA — LOOP 1 + Color LUT)</a>
+        <a class="btn primary" href="gba_color_chart.agv?v=1" download="gba_color_chart.agv">&#x2B07; gba_color_chart.agv (15s for Player v4.9)</a>
+        <a class="btn" href="gba_color_chart.mp4?v=1" download="gba_color_chart.mp4">&#x2B07; gba_color_chart.mp4 (15s for iPad / nPlayer)</a>
+        <a class="btn" href="gba_color_chart.gba?v=1" download="gba_color_chart.gba">&#x2B07; gba_color_chart.gba (Standalone Loop ROM)</a>
+        <a class="btn" href="gba_color_chart_960x640.png?v=1" download="gba_color_chart_960x640.png">&#x2B07; 960×640 PNG</a>
+      </div>
+
+      <div class="chart-stage" id="chartStage">
+        <img id="chartImg" src="gba_color_chart_960x640.png" alt="24-Patch GBA Color Calibration Chart (A1-D6)" />
+      </div>
+
+      <p style="margin: 12px 0 0 0; font-size: 0.88rem; color: var(--muted);">
+        <strong>New in Player v4.9 (<code>argie_ezflash_sd_player_v49.gba</code>):</strong>
+        1) Restores <strong><code>&lt; LOOP 1 VIDEO &gt;</code></strong> in the <code>SELECT</code> Settings menu (and shows <code>CHAIN: LOOP</code> in the browser inspector) so test videos or favorite songs loop back to frame 0 in <code>0.0 ms</code> directly in Linear PSRAM!
+        2) Adds a <strong>0-Waitstate IWRAM Real-Time <code>BGR555</code> Color Calibration Engine (<code>CAL1_LUT</code>)</strong> in <code>SELECT</code> Settings (<code>&lt; OFF (RAW) &gt;</code>, <code>&lt; CUSTOM LUT &gt;</code>, <code>&lt; IPS NATURAL &gt;</code>, <code>&lt; WARM D65 &gt;</code>, <code>&lt; VIVID BOOST &gt;</code>) that calibrates every <code>.AGV</code> video already on your 512 GB SD card on the fly without re-encoding!
+      </p>
+    </div>
+
+    <!-- 2. In-Browser Daylight Photo Color Calibrator & Player v4.9 ROM Patcher -->
+    <div class="card">
+      <h2>In-Browser Daylight Photo Calibrator &amp; Player v4.9 <code>CAL1_LUT</code> ROM Patcher (GBA &amp; GBA Micro)</h2>
+      <p style="margin: 0 0 12px 0; font-size: 0.87rem; color: var(--muted);">
+        Drop a daylight photo showing both the <strong>iPad Reference Chart</strong> and your <strong>GBA or GBA Micro screen</strong> (runs 100% locally in your browser—nothing is uploaded). Drag the <strong style="color:#4fc3f7;">4 Cyan corners (iPad Reference A1..D6)</strong> and the <strong style="color:#ffb74d;">4 Amber corners (GBA Screen A1..D6)</strong> onto the inner 6×4 patch grid of each chart, choose an optional <strong>Base LCD Gamma Curve</strong> (GBA / IPS vs. GBA Micro), and click <strong>Auto-Fit &amp; Patch Player v4.9 ROM</strong>!
+      </p>
+
+      <div class="btn-row">
+        <label class="btn primary" for="photoFileInput">&#x1F4F7; Load Daylight Photo (JPG / PNG)</label>
+        <input type="file" id="photoFileInput" accept="image/*" style="display:none;" onchange="handlePhotoUpload(event)" />
+        <button class="btn" onclick="loadSyntheticDemoPhoto()">&#x1F9EA; Load Simulated Side-by-Side Test Photo</button>
+        <button class="btn amber" onclick="fitCalibrationFromPhoto()">&#x2728; Auto-Fit 24-Patch Matrix &amp; LUT</button>
+        <button class="btn primary" id="downloadPatchedRomBtn" onclick="downloadCalibratedPlayerRom()">&#x1F4BE; Download Patched Player v4.9 (.GBA with CUSTOM LUT)</button>
+      </div>
+
+      <div class="cal-grid">
+        <div class="canvas-box">
+          <canvas id="photoCanvas" width="720" height="440"></canvas>
+          <div style="font-size:0.78rem; color:var(--muted); margin-top:6px;">
+            Drag <strong style="color:#4fc3f7;">Cyan (iPad TL/TR/BR/BL)</strong> onto the 4 corners of the iPad's 6×4 patch grid, and <strong style="color:#ffb74d;">Amber (GBA TL/TR/BR/BL)</strong> onto the 4 corners of the GBA's 6×4 patch grid.
+          </div>
+        </div>
+
+        <div class="tray-box">
+          <div class="ctrl-row">
+            <label><strong>Target Console / Base LCD Gamma:</strong></label>
+            <select id="baseGammaMode" onchange="fitCalibrationFromPhoto()" style="width:100%;">
+              <option value="auto" selected>Auto-Fit Per-Channel Gamma from Photo + Base Matrix</option>
+              <option value="sp101">GBA SP Backlit (AGS-101 2.9&quot; Transmissive LCD — γ = 0.95)</option>
+              <option value="sp001">GBA SP Frontlit (AGS-001 2.9&quot; Frontlit LCD — γ = 0.84 + Warm Contrast Lift)</option>
+              <option value="micro">GBA Micro (OXY-001 2.0&quot; Backlit LCD — Optional γ = 0.92 + Shadow Lift)</option>
+              <option value="ips">GBA IPS Mod (Base γ = 1.00 Linear)</option>
+              <option value="ags001">Original GBA (AGB-001 Reflective — γ = 0.82 + Shadow Lift)</option>
+              <option value="matrix_only">3×3 Color Matrix Only (Lock Gamma = 1.00)</option>
+            </select>
+          </div>
+
+          <div class="ctrl-row">
+            <label>Correction Strength:
+              <input type="range" id="calStrengthRange" min="25" max="125" value="100" oninput="document.getElementById('calStrengthVal').textContent=this.value+'%'; fitCalibrationFromPhoto();" style="vertical-align:middle; width:110px;" />
+              <span id="calStrengthVal">100%</span>
+            </label>
+            <label style="margin-left:auto;">Boot Mode:
+              <select id="bootCalModeSel">
+                <option value="1" selected>Boot into CUSTOM LUT</option>
+                <option value="2">Boot into GBA SP 001 (Frontlit)</option>
+                <option value="3">Boot into GBA SP 101 (Backlit)</option>
+                <option value="4">Boot into GBA MICRO</option>
+                <option value="5">Boot into IPS NATURAL</option>
+                <option value="0">Boot into OFF (Select in Menu)</option>
+              </select>
+            </label>
+          </div>
+
+          <div id="fitSummaryBox" style="margin-top:8px; padding:8px; background:var(--card); border:1px solid var(--border); border-radius:6px; font-size:0.82rem;">
+            <strong>Status:</strong> Ready. Load a photo or click <em>Load Simulated Side-by-Side Test Photo</em> to preview the 24-patch least-squares <code>Q8.8</code> 3×3 matrix &amp; LUT solver.
+          </div>
+
+          <div style="margin-top:10px;">
+            <strong>Fitted <code>Q8.8</code> 3×3 Color Matrix &amp; CLI Flags:</strong>
+            <pre id="matrixPre">Matrix (Q8.8):
+  [ +256,    0,    0 ]  bias R: +0
+  [    0, +256,    0 ]  bias G: +0
+  [    0,    0, +256 ]  bias B: +0
+Gamma: R=1.00  G=1.00  B=1.00</pre>
+          </div>
+
+          <div style="margin-top:10px;">
+            <strong>24-Patch Before vs. Calibrated Preview (A1..D6):</strong>
+            <canvas id="patchPreviewCanvas" width="360" height="120" style="width:100%; height:auto; border:1px solid var(--border); border-radius:6px; margin-top:4px; background:#000;"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. 24-Patch Reference Table -->
+    <div class="card">
+      <h2>24-Patch Reference Coordinates (Exact BGR555 &amp; 8-Bit sRGB Values)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Row</th>
+            <th>Col 1</th>
+            <th>Col 2</th>
+            <th>Col 3</th>
+            <th>Col 4</th>
+            <th>Col 5</th>
+            <th>Col 6</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Row A (Primaries)</strong></td>
+            <td><span class="swatch" style="background:#f82020"></span><strong>A1 RED</strong><br/>5-bit (31,4,4)</td>
+            <td><span class="swatch" style="background:#20e830"></span><strong>A2 GREEN</strong><br/>5-bit (4,29,6)</td>
+            <td><span class="swatch" style="background:#2040f8"></span><strong>A3 BLUE</strong><br/>5-bit (4,8,31)</td>
+            <td><span class="swatch" style="background:#18e8f8"></span><strong>A4 CYAN</strong><br/>5-bit (3,29,31)</td>
+            <td><span class="swatch" style="background:#f028d8"></span><strong>A5 MAGENTA</strong><br/>5-bit (30,5,27)</td>
+            <td><span class="swatch" style="background:#f8e820"></span><strong>A6 YELLOW</strong><br/>5-bit (31,29,4)</td>
+          </tr>
+          <tr>
+            <td><strong>Row B (Anime Tones)</strong></td>
+            <td><span class="swatch" style="background:#f8c8a8"></span><strong>B1 SKIN LT</strong><br/>5-bit (31,25,21)</td>
+            <td><span class="swatch" style="background:#d89068"></span><strong>B2 SKIN MD</strong><br/>5-bit (27,18,13)</td>
+            <td><span class="swatch" style="background:#f87818"></span><strong>B3 ORANGE</strong><br/>5-bit (31,15,3)</td>
+            <td><span class="swatch" style="background:#48a838"></span><strong>B4 FOLIAGE</strong><br/>5-bit (9,21,7)</td>
+            <td><span class="swatch" style="background:#4898f0"></span><strong>B5 SKY BLU</strong><br/>5-bit (9,19,30)</td>
+            <td><span class="swatch" style="background:#7838c8"></span><strong>B6 PURPLE</strong><br/>5-bit (15,7,25)</td>
+          </tr>
+          <tr>
+            <td><strong>Row C (Shadow Tones)</strong></td>
+            <td><span class="swatch" style="background:#701818"></span><strong>C1 DK RED</strong><br/>5-bit (14,3,3)</td>
+            <td><span class="swatch" style="background:#705018"></span><strong>C2 DK GOLD</strong><br/>5-bit (14,10,3)</td>
+            <td><span class="swatch" style="background:#186020"></span><strong>C3 DK GRN</strong><br/>5-bit (3,12,4)</td>
+            <td><span class="swatch" style="background:#185868"></span><strong>C4 DK TEAL</strong><br/>5-bit (3,11,13)</td>
+            <td><span class="swatch" style="background:#182070"></span><strong>C5 DK NAVY</strong><br/>5-bit (3,4,14)</td>
+            <td><span class="swatch" style="background:#581860"></span><strong>C6 DK PLUM</strong><br/>5-bit (11,3,12)</td>
+          </tr>
+          <tr>
+            <td><strong>Row D (Grayscale Ramp)</strong></td>
+            <td><span class="swatch" style="background:#101010"></span><strong>D1 BLK 2</strong><br/>5-bit (2,2,2)</td>
+            <td><span class="swatch" style="background:#383838"></span><strong>D2 GRAY 7</strong><br/>5-bit (7,7,7)</td>
+            <td><span class="swatch" style="background:#686868"></span><strong>D3 GRAY 13</strong><br/>5-bit (13,13,13)</td>
+            <td><span class="swatch" style="background:#989898"></span><strong>D4 GRAY 19</strong><br/>5-bit (19,19,19)</td>
+            <td><span class="swatch" style="background:#c8c8c8"></span><strong>D5 GRAY 25</strong><br/>5-bit (25,25,25)</td>
+            <td><span class="swatch" style="background:#f8f8f8"></span><strong>D6 WHITE 31</strong><br/>5-bit (31,31,31)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    // Reference 24 patches in 5-bit RGB (0..31)
+    const PATCHES_5BIT = [
+      [31,4,4], [4,29,6], [4,8,31], [3,29,31], [30,5,27], [31,29,4],
+      [31,25,21], [27,18,13], [31,15,3], [9,21,7], [9,19,30], [15,7,25],
+      [14,3,3], [14,10,3], [3,12,4], [3,11,13], [3,4,14], [11,3,12],
+      [2,2,2], [7,7,7], [13,13,13], [19,19,19], [25,25,25], [31,31,31]
+    ];
+
+    // Edge-Dock Mode functions
+    function openEdgeDock() {
+      document.getElementById('edgeDockOverlay').style.display = 'block';
+      updateEdgeDockLayout();
+    }
+    function closeEdgeDock() {
+      document.getElementById('edgeDockOverlay').style.display = 'none';
+    }
+    function setDockPreset(px) {
+      const r = document.getElementById('dockWidthRange');
+      r.value = px;
+      updateEdgeDockLayout();
+    }
+    function updateEdgeDockLayout() {
+      const side = document.getElementById('dockSideSel').value;
+      const w = parseInt(document.getElementById('dockWidthRange').value, 10) || 304;
+      const h = Math.round(w * 160 / 240);
+      const mmW = Math.round(w * 61 / 304);
+      const mmH = Math.round(h * 41 / 203);
+      document.getElementById('dockWidthVal').textContent = `${w}×${h} px (~${mmW}×${mmH} mm)`;
+
+      const box = document.getElementById('edgeDockChartBox');
+      const ctrl = document.getElementById('edgeDockControls');
+      box.style.width = w + 'px';
+      box.style.height = h + 'px';
+      box.style.top = '';
+      box.style.bottom = '';
+      box.style.left = '';
+      box.style.right = '';
+      box.style.transform = '';
+
+      ctrl.style.top = '';
+      ctrl.style.bottom = '';
+      ctrl.style.left = '';
+      ctrl.style.right = '';
+
+      if (side === 'right') {
+        box.style.right = '0px';
+        box.style.top = '50%';
+        box.style.transform = 'translateY(-50%)';
+        ctrl.style.left = '14px';
+        ctrl.style.top = '14px';
+      } else if (side === 'left') {
+        box.style.left = '0px';
+        box.style.top = '50%';
+        box.style.transform = 'translateY(-50%)';
+        ctrl.style.right = '14px';
+        ctrl.style.top = '14px';
+      } else if (side === 'bottom') {
+        box.style.bottom = '0px';
+        box.style.left = '50%';
+        box.style.transform = 'translateX(-50%)';
+        ctrl.style.left = '14px';
+        ctrl.style.top = '14px';
+      } else {
+        box.style.top = '0px';
+        box.style.left = '50%';
+        box.style.transform = 'translateX(-50%)';
+        ctrl.style.left = '14px';
+        ctrl.style.bottom = '14px';
+      }
+    }
+
+    function toggleFullscreenChart() {
+      const el = document.getElementById('chartStage');
+      if (!document.fullscreenElement) {
+        if (el.requestFullscreen) el.requestFullscreen();
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen();
+      }
+    }
+
+    // Photo Calibrator State
+    const photoCanvas = document.getElementById('photoCanvas');
+    const ctx = photoCanvas.getContext('2d');
+    let loadedImg = null;
+    // Normalized [x, y] corners (TL, TR, BR, BL) of the inner 6x4 patch area
+    let refCorners = [[0.06, 0.16], [0.46, 0.16], [0.46, 0.84], [0.06, 0.84]];
+    let gbaCorners = [[0.54, 0.16], [0.94, 0.16], [0.94, 0.84], [0.54, 0.84]];
+    let draggingPoint = null;
+
+    // Fitted CAL1_LUT parameters
+    let gFittedMatrixQ8 = [
+      [256, 0, 0],
+      [0, 256, 0],
+      [0, 0, 256]
+    ];
+    let gFittedBias = [0, 0, 0];
+    let gFittedInCurve = [new Uint8Array(32), new Uint8Array(32), new Uint8Array(32)];
+    let gFittedOutCurve = [new Uint8Array(64), new Uint8Array(64), new Uint8Array(64)];
+    let gFittedGamma = [1.0, 1.0, 1.0];
+
+    function initDefaultCurves() {
+      for (let c = 0; c < 3; c++) {
+        for (let i = 0; i < 32; i++) gFittedInCurve[c][i] = i * 8;
+        for (let i = 0; i < 64; i++) gFittedOutCurve[c][i] = i >> 1;
+      }
+    }
+    initDefaultCurves();
+
+    // Geometry: bilinear interpolation inside quad [TL, TR, BR, BL]
+    function bilerpQuad(quad, u, v) {
+      const tl = quad[0], tr = quad[1], br = quad[2], bl = quad[3];
+      const topX = tl[0] + (tr[0] - tl[0]) * u;
+      const topY = tl[1] + (tr[1] - tl[1]) * u;
+      const botX = bl[0] + (br[0] - bl[0]) * u;
+      const botY = bl[1] + (br[1] - bl[1]) * u;
+      return [topX + (botX - topX) * v, topY + (botY - topY) * v];
+    }
+
+    function drawPhotoOverlay() {
+      ctx.clearRect(0, 0, photoCanvas.width, photoCanvas.height);
+      if (loadedImg) {
+        ctx.drawImage(loadedImg, 0, 0, photoCanvas.width, photoCanvas.height);
+      } else {
+        ctx.fillStyle = '#121216';
+        ctx.fillRect(0, 0, photoCanvas.width, photoCanvas.height);
+      }
+
+      function drawQuadAndGrid(quad, color, labelPrefix) {
+        const W = photoCanvas.width, H = photoCanvas.height;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let i = 0; i < 4; i++) {
+          const px = quad[i][0] * W, py = quad[i][1] * H;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.stroke();
+
+        // Draw 24 sample centers
+        for (let r = 0; r < 4; r++) {
+          for (let c = 0; c < 6; c++) {
+            const u = (c + 0.5) / 6.0;
+            const v = (r + 0.42) / 4.0;
+            const pt = bilerpQuad(quad, u, v);
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(pt[0] * W, pt[1] * H, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Draw 4 corner handles
+        const names = ['TL', 'TR', 'BR', 'BL'];
+        for (let i = 0; i < 4; i++) {
+          const px = quad[i][0] * W, py = quad[i][1] * H;
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(px, py, 8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#000';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.fillStyle = '#000';
+          ctx.font = 'bold 9px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(names[i], px, py);
+        }
+      }
+
+      drawQuadAndGrid(refCorners, '#4fc3f7', 'iPad');
+      drawQuadAndGrid(gbaCorners, '#ffb74d', 'GBA');
+    }
+
+    function getCanvasNormPos(evt) {
+      const rect = photoCanvas.getBoundingClientRect();
+      const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+      const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+      const x = Math.max(0.01, Math.min(0.99, (clientX - rect.left) / rect.width));
+      const y = Math.max(0.01, Math.min(0.99, (clientY - rect.top) / rect.height));
+      return [x, y];
+    }
+
+    photoCanvas.addEventListener('pointerdown', (evt) => {
+      const [x, y] = getCanvasNormPos(evt);
+      let bestDist = 0.06;
+      draggingPoint = null;
+      for (let i = 0; i < 4; i++) {
+        const dr = Math.hypot(refCorners[i][0] - x, refCorners[i][1] - y);
+        if (dr < bestDist) { bestDist = dr; draggingPoint = { quad: refCorners, idx: i }; }
+        const dg = Math.hypot(gbaCorners[i][0] - x, gbaCorners[i][1] - y);
+        if (dg < bestDist) { bestDist = dg; draggingPoint = { quad: gbaCorners, idx: i }; }
+      }
+      if (draggingPoint) photoCanvas.setPointerCapture(evt.pointerId);
+    });
+
+    photoCanvas.addEventListener('pointermove', (evt) => {
+      if (!draggingPoint) return;
+      const [x, y] = getCanvasNormPos(evt);
+      draggingPoint.quad[draggingPoint.idx] = [x, y];
+      drawPhotoOverlay();
+    });
+
+    photoCanvas.addEventListener('pointerup', () => {
+      if (draggingPoint) {
+        draggingPoint = null;
+        fitCalibrationFromPhoto();
+      }
+    });
+
+    function handlePhotoUpload(evt) {
+      const file = evt.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          loadedImg = img;
+          const maxW = 720;
+          const scale = Math.min(1.0, maxW / img.width);
+          photoCanvas.width = Math.round(img.width * scale);
+          photoCanvas.height = Math.round(img.height * scale);
+          drawPhotoOverlay();
+          fitCalibrationFromPhoto();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Generate a realistic simulated side-by-side iPad + uncalibrated GBA screen photo
+    function loadSyntheticDemoPhoto() {
+      const off = document.createElement('canvas');
+      off.width = 720;
+      off.height = 420;
+      const octx = off.getContext('2d');
+      octx.fillStyle = '#18181c';
+      octx.fillRect(0, 0, off.width, off.height);
+
+      function drawSimulatedChart(x0, y0, w, h, isGba) {
+        octx.fillStyle = '#08080a';
+        octx.fillRect(x0 - 8, y0 - 24, w + 16, h + 34);
+        octx.fillStyle = '#d8d6d0';
+        octx.font = 'bold 12px monospace';
+        octx.fillText(isGba ? 'GBA / GBA MICRO SCREEN (RAW)' : 'iPAD REFERENCE CHART', x0, y0 - 8);
+
+        const cw = w / 6.0, ch = h / 4.0;
+        for (let r = 0; r < 4; r++) {
+          for (let c = 0; c < 6; c++) {
+            const p = PATCHES_5BIT[r * 6 + c];
+            let R = p[0] / 31.0, G = p[1] / 31.0, B = p[2] / 31.0;
+            if (isGba) {
+              // Simulate warm greenish/cyan GBA LCD primary cross-talk & slightly darker midtones
+              const rSim = Math.pow(Math.min(1, Math.max(0, 0.86 * R + 0.09 * G + 0.02 * B)), 1.12);
+              const gSim = Math.pow(Math.min(1, Math.max(0, 0.05 * R + 0.91 * G + 0.06 * B)), 1.06);
+              const bSim = Math.pow(Math.min(1, Math.max(0, 0.03 * R + 0.11 * G + 0.82 * B)), 1.15);
+              R = rSim; G = gSim; B = bSim;
+            }
+            const r8 = Math.round(R * 248);
+            const g8 = Math.round(G * 248);
+            const b8 = Math.round(B * 248);
+            octx.fillStyle = `rgb(${r8},${g8},${b8})`;
+            octx.fillRect(x0 + c * cw + 2, y0 + r * ch + 2, cw - 4, ch - 4);
+          }
+        }
+      }
+
+      drawSimulatedChart(36, 62, 294, 288, false);
+      drawSimulatedChart(390, 62, 294, 288, true);
+
+      refCorners = [[36 / 720, 62 / 420], [330 / 720, 62 / 420], [330 / 720, 350 / 420], [36 / 720, 350 / 420]];
+      gbaCorners = [[390 / 720, 62 / 420], [684 / 720, 62 / 420], [684 / 720, 350 / 420], [390 / 720, 350 / 420]];
+
+      const img = new Image();
+      img.onload = () => {
+        loadedImg = img;
+        photoCanvas.width = 720;
+        photoCanvas.height = 420;
+        drawPhotoOverlay();
+        fitCalibrationFromPhoto();
+      };
+      img.src = off.toDataURL('image/png');
+    }
+
+    // Sample average RGB (0..1) around normalized point (u,v) in the image
+    function sampleQuadPatches(imgData, W, H, quad) {
+      const patches = [];
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 6; c++) {
+          const u = (c + 0.5) / 6.0;
+          const v = (r + 0.42) / 4.0;
+          const [nx, ny] = bilerpQuad(quad, u, v);
+          const cx = Math.round(nx * W);
+          const cy = Math.round(ny * H);
+          let sumR = 0, sumG = 0, sumB = 0, cnt = 0;
+          for (let dy = -3; dy <= 3; dy++) {
+            for (let dx = -3; dx <= 3; dx++) {
+              const px = Math.max(0, Math.min(W - 1, cx + dx));
+              const py = Math.max(0, Math.min(H - 1, cy + dy));
+              const idx = (py * W + px) * 4;
+              sumR += imgData[idx];
+              sumG += imgData[idx + 1];
+              sumB += imgData[idx + 2];
+              cnt++;
+            }
+          }
+          patches.push([sumR / (cnt * 255.0), sumG / (cnt * 255.0), sumB / (cnt * 255.0)]);
+        }
+      }
+      return patches;
+    }
+
+    // Solve 4x4 linear system A * x = b using Gaussian elimination
+    function solve4x4(A, b) {
+      const M = A.map((row, i) => [...row, b[i]]);
+      for (let i = 0; i < 4; i++) {
+        let maxRow = i;
+        for (let k = i + 1; k < 4; k++) {
+          if (Math.abs(M[k][i]) > Math.abs(M[maxRow][i])) maxRow = k;
+        }
+        [M[i], M[maxRow]] = [M[maxRow], M[i]];
+        const piv = M[i][i] || 1e-9;
+        for (let k = i + 1; k < 4; k++) {
+          const f = M[k][i] / piv;
+          for (let j = i; j <= 4; j++) M[k][j] -= f * M[i][j];
+        }
+      }
+      const x = [0, 0, 0, 0];
+      for (let i = 3; i >= 0; i--) {
+        let s = M[i][4];
+        for (let j = i + 1; j < 4; j++) s -= M[i][j] * x[j];
+        x[i] = s / (M[i][i] || 1e-9);
+      }
+      return x;
+    }
+
+    function fitCalibrationFromPhoto() {
+      if (!loadedImg) {
+        drawPhotoOverlay();
+        return;
+      }
+      // Read clean pixel data without overlays
+      const tmp = document.createElement('canvas');
+      tmp.width = photoCanvas.width;
+      tmp.height = photoCanvas.height;
+      const tctx = tmp.getContext('2d');
+      tctx.drawImage(loadedImg, 0, 0, tmp.width, tmp.height);
+      const imgData = tctx.getImageData(0, 0, tmp.width, tmp.height).data;
+
+      const refObs = sampleQuadPatches(imgData, tmp.width, tmp.height, refCorners);
+      const gbaObs = sampleQuadPatches(imgData, tmp.width, tmp.height, gbaCorners);
+
+      // Normalize each chart by its D6 White (index 23) and D1 Black (index 18) to remove camera exposure/WB differences
+      const refW = refObs[23], gbaW = gbaObs[23];
+      const refN = refObs.map(p => [
+        Math.min(1, Math.max(0, p[0] / Math.max(0.15, refW[0]))),
+        Math.min(1, Math.max(0, p[1] / Math.max(0.15, refW[1]))),
+        Math.min(1, Math.max(0, p[2] / Math.max(0.15, refW[2])))
+      ]);
+      const gbaN = gbaObs.map(p => [
+        Math.min(1, Math.max(0, p[0] / Math.max(0.15, gbaW[0]))),
+        Math.min(1, Math.max(0, p[1] / Math.max(0.15, gbaW[1]))),
+        Math.min(1, Math.max(0, p[2] / Math.max(0.15, gbaW[2])))
+      ]);
+
+      // 1. Estimate per-channel gamma from grayscale ramp D2..D5 (indices 19..22)
+      const mode = document.getElementById('baseGammaMode').value;
+      const strength = (parseInt(document.getElementById('calStrengthRange').value, 10) || 100) / 100.0;
+
+      let gamma = [1.0, 1.0, 1.0];
+      if (mode === 'auto') {
+        for (let ch = 0; ch < 3; ch++) {
+          let num = 0, den = 0;
+          for (let idx = 19; idx <= 22; idx++) {
+            const rVal = Math.max(0.05, Math.min(0.95, refN[idx][ch]));
+            const gVal = Math.max(0.05, Math.min(0.95, gbaN[idx][ch]));
+            // We want pre-gamma g^(gamma_corr) so that GBA output matches ref: gamma_corr ~ log(rVal)/log(gVal)
+            const lr = Math.log(rVal), lg = Math.log(gVal);
+            num += lg * lr;
+            den += lg * lg;
+          }
+          const rawG = den > 1e-5 ? (num / den) : 1.0;
+          // Pre-correction exponent is 1 / rawG blended by strength
+          const preG = Math.max(0.68, Math.min(1.42, 1.0 + strength * ((1.0 / Math.max(0.5, rawG)) - 1.0)));
+          gamma[ch] = preG;
+        }
+      } else if (mode === 'micro') {
+        gamma = [0.92, 0.92, 0.90];
+      } else if (mode === 'ags001') {
+        gamma = [0.84, 0.84, 0.82];
+      } else {
+        gamma = [1.0, 1.0, 1.0];
+      }
+      gFittedGamma = gamma;
+
+      // Build 32-entry input curves (0..248) with optional shadow lift for GBA Micro / AGS-001
+      const shadowLift = (mode === 'micro') ? 4 : ((mode === 'ags001') ? 8 : 0);
+      for (let ch = 0; ch < 3; ch++) {
+        for (let i = 0; i < 32; i++) {
+          const norm = i / 31.0;
+          const curved = Math.pow(norm, gamma[ch]);
+          const val = Math.round(shadowLift * (1.0 - norm) + curved * 248.0);
+          gFittedInCurve[ch][i] = Math.max(0, Math.min(248, val));
+        }
+        for (let i = 0; i < 64; i++) {
+          gFittedOutCurve[ch][i] = i >> 1;
+        }
+      }
+
+      // 2. Fit regularized 3x3 color matrix mapping observed GBA RGB -> Target Reference RGB
+      // Specifically, if GBA displays G_obs when fed X_ref, the forward distortion is G_obs ≈ D * X_ref.
+      // Our pre-correction matrix M maps X_in -> X_pre so that D * (M * X_in) ≈ X_in, i.e., we solve M * G_obs ≈ X_ref!
+      const reg = 0.35; // Ridge regularization towards identity
+      const M_q8 = [[256, 0, 0], [0, 256, 0], [0, 0, 256]];
+      const bias_q = [0, 0, 0];
+
+      for (let outCh = 0; outCh < 3; outCh++) {
+        const ATA = [
+          [reg, 0, 0, 0],
+          [0, reg, 0, 0],
+          [0, 0, reg, 0],
+          [0, 0, 0, reg * 4.0]
+        ];
+        const ATb = [outCh === 0 ? reg : 0, outCh === 1 ? reg : 0, outCh === 2 ? reg : 0, 0];
+
+        for (let p = 0; p < 24; p++) {
+          // Apply inverse of our fitted gamma so matrix & gamma don't double-correct
+          const gx = [
+            Math.pow(gbaN[p][0], gamma[0]),
+            Math.pow(gbaN[p][1], gamma[1]),
+            Math.pow(gbaN[p][2], gamma[2]),
+            1.0
+          ];
+          const ty = refN[p][outCh];
+          const w = (p < 12) ? 1.25 : 1.0; // Emphasize primaries & anime skin/sky/foliage tones
+          for (let r = 0; r < 4; r++) {
+            ATb[r] += w * gx[r] * ty;
+            for (let c = 0; c < 4; c++) {
+              ATA[r][c] += w * gx[r] * gx[c];
+            }
+          }
+        }
+        const sol = solve4x4(ATA, ATb);
+        for (let c = 0; c < 3; c++) {
+          const idVal = (outCh === c) ? 1.0 : 0.0;
+          const blended = idVal + strength * (sol[c] - idVal);
+          M_q8[outCh][c] = Math.max(-256, Math.min(512, Math.round(blended * 256)));
+        }
+        bias_q[outCh] = Math.max(-32, Math.min(32, Math.round(strength * sol[3] * 248)));
+      }
+
+      gFittedMatrixQ8 = M_q8;
+      gFittedBias = bias_q;
+
+      // Compute average before/after error across all 24 patches
+      let errBefore = 0, errAfter = 0;
+      const pv = document.getElementById('patchPreviewCanvas');
+      const pctx = pv.getContext('2d');
+      pctx.fillStyle = '#0c0c0e';
+      pctx.fillRect(0, 0, pv.width, pv.height);
+
+      const cw = pv.width / 6.0, ch = pv.height / 4.0;
+      for (let p = 0; p < 24; p++) {
+        const r = Math.floor(p / 6), c = p % 6;
+        const dBefore = Math.hypot(
+          (refN[p][0] - gbaN[p][0]) * 255,
+          (refN[p][1] - gbaN[p][1]) * 255,
+          (refN[p][2] - gbaN[p][2]) * 255
+        );
+        errBefore += dBefore;
+
+        // Simulate calibrated output
+        const gIn = [
+          Math.pow(gbaN[p][0], gamma[0]),
+          Math.pow(gbaN[p][1], gamma[1]),
+          Math.pow(gbaN[p][2], gamma[2])
+        ];
+        const cal = [0, 1, 2].map(k => {
+          const v = (M_q8[k][0] * gIn[0] + M_q8[k][1] * gIn[1] + M_q8[k][2] * gIn[2]) / 256.0 + (bias_q[k] / 248.0);
+          return Math.max(0, Math.min(1, v));
+        });
+        const dAfter = Math.hypot(
+          (refN[p][0] - cal[0]) * 255,
+          (refN[p][1] - cal[1]) * 255,
+          (refN[p][2] - cal[2]) * 255
+        );
+        errAfter += dAfter;
+
+        // Draw split patch: left=Reference, middle=Uncalibrated GBA, right=Calibrated LUT
+        const x0 = c * cw + 2, y0 = r * ch + 2, pw = cw - 4, ph = ch - 4;
+        pctx.fillStyle = `rgb(${Math.round(refN[p][0]*248)},${Math.round(refN[p][1]*248)},${Math.round(refN[p][2]*248)})`;
+        pctx.fillRect(x0, y0, pw / 3, ph);
+        pctx.fillStyle = `rgb(${Math.round(gbaN[p][0]*248)},${Math.round(gbaN[p][1]*248)},${Math.round(gbaN[p][2]*248)})`;
+        pctx.fillRect(x0 + pw / 3, y0, pw / 3, ph);
+        pctx.fillStyle = `rgb(${Math.round(cal[0]*248)},${Math.round(cal[1]*248)},${Math.round(cal[2]*248)})`;
+        pctx.fillRect(x0 + (2 * pw) / 3, y0, pw / 3, ph);
+      }
+
+      errBefore /= 24.0;
+      errAfter /= 24.0;
+
+      document.getElementById('fitSummaryBox').innerHTML =
+        `<strong>24-Patch Fit Complete:</strong> Mean RGB Error dropped from <strong>${errBefore.toFixed(1)}</strong> &rarr; <strong style="color:var(--green);">${errAfter.toFixed(1)}</strong> (Left third = iPad Reference, Middle = Raw GBA Photo, Right = Calibrated LUT).`;
+
+      const fmt = (n) => (n >= 0 ? '+' + n : '' + n).padStart(5, ' ');
+      document.getElementById('matrixPre').textContent =
+`Matrix (Q8.8, 256 = 1.00x):
+  [ ${fmt(M_q8[0][0])}, ${fmt(M_q8[0][1])}, ${fmt(M_q8[0][2])} ]  bias R: ${bias_q[0] >= 0 ? '+'+bias_q[0] : bias_q[0]}
+  [ ${fmt(M_q8[1][0])}, ${fmt(M_q8[1][1])}, ${fmt(M_q8[1][2])} ]  bias G: ${bias_q[1] >= 0 ? '+'+bias_q[1] : bias_q[1]}
+  [ ${fmt(M_q8[2][0])}, ${fmt(M_q8[2][1])}, ${fmt(M_q8[2][2])} ]  bias B: ${bias_q[2] >= 0 ? '+'+bias_q[2] : bias_q[2]}
+Base LCD Gamma: R=${gamma[0].toFixed(2)}  G=${gamma[1].toFixed(2)}  B=${gamma[2].toFixed(2)}`;
+
+      drawPhotoOverlay();
+    }
+
+    // Patch CAL1_LUT blob inside argie_ezflash_sd_player_v49.gba and download!
+    async function downloadCalibratedPlayerRom() {
+      const btn = document.getElementById('downloadPatchedRomBtn');
+      const origText = btn.textContent;
+      btn.textContent = 'Patching Player v4.9 ROM...';
+      try {
+        const resp = await fetch('argie_ezflash_sd_player_v49.gba?v=4.9');
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const buf = await resp.arrayBuffer();
+        const bytes = new Uint8Array(buf);
+        const dv = new DataView(buf);
+
+        // Search for "CAL1_LUT" magic (0x43,0x41,0x4C,0x31,0x5F,0x4C,0x55,0x54)
+        const magic = [0x43, 0x41, 0x4C, 0x31, 0x5F, 0x4C, 0x55, 0x54];
+        let foundOff = -1;
+        for (let i = 0; i <= bytes.length - 320; i += 4) {
+          let ok = true;
+          for (let k = 0; k < 8; k++) {
+            if (bytes[i + k] !== magic[k]) { ok = false; break; }
+          }
+          if (ok) { foundOff = i; break; }
+        }
+        if (foundOff < 0) throw new Error('CAL1_LUT magic not found in ROM');
+
+        const bootMode = parseInt(document.getElementById('bootCalModeSel').value, 10) || 1;
+        dv.setUint16(foundOff + 8, 1, true);          // version = 1
+        dv.setUint16(foundOff + 10, bootMode, true);  // default_mode (1 = CUSTOM LUT)
+
+        // Write int16_t matrix[3][3] at foundOff + 12 (18 bytes)
+        let off = foundOff + 12;
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 3; c++) {
+            dv.setInt16(off, gFittedMatrixQ8[r][c], true);
+            off += 2;
+          }
+        }
+        // Write int16_t bias[3] at foundOff + 30 (6 bytes)
+        for (let c = 0; c < 3; c++) {
+          dv.setInt16(off, gFittedBias[c], true);
+          off += 2;
+        }
+        // Write uint8_t in_curve[3][32] at foundOff + 36 (96 bytes)
+        for (let c = 0; c < 3; c++) {
+          for (let i = 0; i < 32; i++) {
+            bytes[off++] = gFittedInCurve[c][i];
+          }
+        }
+        // Write uint8_t out_curve[3][64] at foundOff + 132 (192 bytes)
+        for (let c = 0; c < 3; c++) {
+          for (let i = 0; i < 64; i++) {
+            bytes[off++] = gFittedOutCurve[c][i];
+          }
+        }
+
+        const blob = new Blob([bytes], { type: 'application/octet-stream' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const modeTag = document.getElementById('baseGammaMode').value;
+        a.href = url;
+        a.download = `argie_ezflash_sd_player_v49_cal_${modeTag}.gba`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        btn.textContent = 'Downloaded Calibrated Player v4.9!';
+        setTimeout(() => { btn.textContent = origText; }, 2500);
+      } catch (err) {
+        alert('Error patching ROM: ' + err.message);
+        btn.textContent = origText;
+      }
+    }
+
+    // Initialize simulated demo on page load so the calibrator is immediately interactive
+    window.addEventListener('DOMContentLoaded', () => {
+      loadSyntheticDemoPhoto();
+    });
+  </script>
+</body>
+</html>
