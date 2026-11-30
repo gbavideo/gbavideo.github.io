@@ -193,40 +193,12 @@
       <div>
         <h1>💾 EZ-FLASH .AGV Unlimited SD Video Studio <span class="badge">Player v4.8 · Zero-Noise ≤32MB PSRAM + Unlimited SD Direct</span></h1>
         <p class="subtitle">
-          Create single-file <code>.agv</code> videos of any size (50 MB, 200 MB+) and play them with <a href="/gbc/argie_ezflash_sd_player_v49.gba?v=4.9a" download>argie_ezflash_sd_player.gba (v4.9)</a> (<a href="/gbc/ezflash-agv-docs.html">View Docs &amp; C Source</a>) · <a href="/gbc/">← Back to Retro ROM Studio</a>
+          Create single-file <code>.agv</code> videos of any size (50 MB, 200 MB+) and play them with <a href="/gbc/argie_ezflash_sd_player_v49.gba?v=4.9a" download>argie_ezflash_sd_player.gba (v4.9)</a>
         </p>
       </div>
       <button id="themeBtn" type="button">Switch to Light</button>
     </header>
-    
-    <nav aria-label="GBA Video Suite Navigation" style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
-      
-        <div style="flex:1; min-width:240px; background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:10px 12px; display:flex; flex-direction:column; justify-content:space-between; gap:6px;">
-          <a href="/gbc/gba-rom-encoder.html" style="font-weight:700; font-size:0.88rem; color:var(--text); text-decoration:none;">1. Universal .GBA Video Encoder (Any Flashcard)</a>
-          <div style="display:flex; gap:8px; align-items:center; font-size:0.79rem;">
-            <a href="/gbc/gba-rom-encoder.html" style="color:var(--link); font-weight:400;">▶ Open Tool</a>
-            <span style="color:var(--muted);">·</span>
-            <a href="/gbc/gba-rom-encoder-docs.html" style="color:var(--link); font-weight:400;">📄 Docs & Source</a>
-          </div>
-        </div>
-        <div style="flex:1; min-width:240px; background:var(--surface-alt); border:1px solid var(--ok); border-radius:6px; padding:10px 12px; display:flex; flex-direction:column; justify-content:space-between; gap:6px;">
-          <a href="/gbc/ezflash-agv-encoder.html" style="font-weight:700; font-size:0.88rem; color:var(--text); text-decoration:none;">2. EZ-FLASH .AGV SD Encoder + Player v4.8</a>
-          <div style="display:flex; gap:8px; align-items:center; font-size:0.79rem;">
-            <a href="/gbc/ezflash-agv-encoder.html" style="color:var(--ok); font-weight:700;">▶ Open Tool</a>
-            <span style="color:var(--muted);">·</span>
-            <a href="/gbc/ezflash-agv-docs.html" style="color:var(--link); font-weight:400;">📄 Docs & Source</a>
-          </div>
-        </div>
-        <div style="flex:1; min-width:240px; background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:10px 12px; display:flex; flex-direction:column; justify-content:space-between; gap:6px;">
-          <a href="/gbc/meteo-patcher.html" style="font-weight:700; font-size:0.88rem; color:var(--text); text-decoration:none;">3. Meteo 15s/30s Seek & SRAM Patcher</a>
-          <div style="display:flex; gap:8px; align-items:center; font-size:0.79rem;">
-            <a href="/gbc/meteo-patcher.html" style="color:var(--link); font-weight:400;">▶ Open Tool</a>
-            <span style="color:var(--muted);">·</span>
-            <a href="/gbc/meteo-patcher-docs.html" style="color:var(--link); font-weight:400;">📄 Docs & Downloads</a>
-          </div>
-        </div>
-    </nav>
-        <section class="card" id="gbaVideoStudioCard" style="border-color: var(--ok);">
+<section class="card" id="gbaVideoStudioCard" style="border-color: var(--ok);">
       <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; margin-bottom:10px;">
         <div>
           <h2 style="margin:0 0 4px 0;">EZ-FLASH Omega / Omega DE Unlimited .AGV SD Stream Encoder + Player v4.8</h2>
@@ -236,9 +208,7 @@
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
       <a class="btn" href="/gbc/argie_ezflash_sd_player_v49.gba?v=4.9a" download="argie_ezflash_sd_player.gba" style="border-color: var(--ok); font-weight:700;">⬇ Download EZ-FLASH SD Player v4.9 (argie_ezflash_sd_player.gba)</a>
-      <a class="btn" href="/gbc/agv_batch_encode.py?v=4.7c" download="agv_batch_encode.py" style="border-color: var(--ok); font-weight:700;">🐍 Download agv_batch_encode.py (v4.7c Batch CLI)</a>
-      <a class="btn" href="/gbc/agv_encode_template.bat?v=4.7c" download="agv_encode_template.bat" style="border-color: var(--ok); font-weight:700;">⚙ Download agv_encode_template.bat (v4.7c .BAT)</a>
-      <a class="btn" href="/gbc/ezflash-agv-docs.html" style="border-color: var(--accent); font-weight:600;">📄 EZ-FLASH Player v4.8 Docs &amp; C Source →</a>
+      
     </div>
       </div>
 
@@ -362,6 +332,107 @@
       
     </section>
 
+    <section class="card" id="gbaControlsTableCard">
+      <h2 style="margin:0 0 6px 0;">🎮 GBA Hardware Controls Reference (EZ-FLASH .AGV SD Video Player v4.9e)</h2>
+      <div style="overflow-x:auto;">
+        <table style="width:100%; border-collapse:collapse; font-size:0.86rem; margin-top:8px;">
+          <thead>
+            <tr>
+              <th style="text-align:left; padding:8px 10px; border-bottom:1px solid var(--border, #2e2e33); color:var(--muted, #a39f96); font-weight:600; background:var(--surface-alt, var(--tray, #26262a));">GBA Button / Input</th>
+              <th style="text-align:left; padding:8px 10px; border-bottom:1px solid var(--border, #2e2e33); color:var(--muted, #a39f96); font-weight:600; background:var(--surface-alt, var(--tray, #26262a));">Action / Function</th>
+            </tr>
+          </thead>
+          <tbody>
+          <tr><td style="padding:8px 10px; border-bottom:1px solid var(--border, #2e2e33); font-weight:700; white-space:nowrap; width:28%; vertical-align:top;"><code>D-Pad Up / Down (Menu)</code></td><td style="padding:8px 10px; border-bottom:1px solid var(--border, #2e2e33); color:var(--text, #e6e4df); vertical-align:top;">Move cursor up / down in the SD File Browser (shows live 60×40 video thumbnail preview on the right)</td></tr>
+          <tr><td style="padding:8px 10px; border-bottom:1px solid var(--border, #2e2e33); font-weight:700; white-space:nowrap; width:28%; vertical-align:top;"><code>L / R Shoulders (Menu)</code></td><td style="padding:8px 10px; border-bottom:1px solid var(--border, #2e2e33); color:var(--text, #e6e4df); vertical-align:top;">Page Up / Page Down (jump 7 files at a time in the SD File Browser)</td></tr>
+          <tr><td style="padding:8px 10px; border-bottom:1px solid var(--border, #2e2e33); font-weight:700; white-space:nowrap; width:28%; vertical-align:top;"><code>A (Menu)</code></td><td style="padding:8px 10px; border-bottom:1px solid var(--border, #2e2e33); color:var(--text, #e6e4df); vertical-align:top;">Play selected <code>.AGV</code> video or <code>.GBA</code> ROM (auto-resumes from saved bookmark), or open folder</td></tr>
+          <tr><td style="padding:8px 10px; border-bottom:1px solid var(--border, #2e2e33); font-weight:700; white-space:nowrap; width:28%; vertical-align:top;"><code>Hold L + A / Hold B + A (Menu)</code></td><td style="padding:8px 10px; border-bottom:1px solid var(--border, #2e2e33); color:var(--text, #e6e4df); vertical-align:top;">Start video from <code>0:00</code> (ignores saved bookmark)</td></tr>
+          <tr><td style="padding:8px 10px; border-bottom:1px solid var(--border, #2e2e33); font-weight:700; white-space:nowrap; width:28%; vertical-align:top;"><code>B (Menu)</code></td><td style="padding:8px 10px; border-bottom:1px solid var(--border, #2e2e33); color:var(--text, #e6e4df); vertical-align:top;">Go up to parent folder (<code>..</code>)</td></tr>
+          <tr><td style="padding:8px 10px; border-bottom:1px solid var(--border, #2e2e33); font-weight:700; white-space:nowrap; width:28%; vertical-align:top;"><code>START (Menu)</code></td><td style="padding:8px 10px; border-bottom:1px solid var(--border, #2e2e33); color:var(--text, #e6e4df); vertical-align:top;">Open <strong>Recently Played (Last 10 Videos)</strong> modal (<code>A</code> to resume, <code>L+A</code> to start at <code>0:00</code>, <code>B/START</code> to close)</td></tr>
+          <tr><td style="padding:8px 10px; border-bottom:1px solid var(--border, #2e2e33); font-weight:700; white-space:nowrap; width:28%; vertical-align:top;"><code>SELECT (Menu)</code></td><td style="padding:8px 10px; border-bottom:1px solid var(--border, #2e2e33); color:var(--text, #e6e4df); vertical-align:top;">Open <strong>Player Settings Modal</strong> (see Settings Options table below)</td></tr>
+          <tr><td style="padding:8px 10px; border-bottom:1px solid var(--border, #2e2e33); font-weight:700; white-space:nowrap; width:28%; vertical-align:top;"><code>START or A (Playing)</code></td><td style="padding:8px 10px; border-bottom:1px solid var(--border, #2e2e33); color:var(--text, #e6e4df); vertical-align:top;">Pause / Resume video playback (saves frame-accurate bookmark to SD <code>.BMK</code> &amp; SRAM)</td></tr>
+          <tr><td style="padding:8px 10px; border-bottom:1px solid var(--border, #2e2e33); font-weight:700; white-space:nowrap; width:28%; vertical-align:top;"><code>D-Pad Left / Right (Playing)</code></td><td style="padding:8px 10px; border-bottom:1px solid var(--border, #2e2e33); color:var(--text, #e6e4df); vertical-align:top;">Seek Backward <strong>-15s</strong> / Seek Forward <strong>+15s</strong> (snaps to nearest keyframe with synced audio)</td></tr>
+          <tr><td style="padding:8px 10px; border-bottom:1px solid var(--border, #2e2e33); font-weight:700; white-space:nowrap; width:28%; vertical-align:top;"><code>L / R Shoulders (Playing)</code></td><td style="padding:8px 10px; border-bottom:1px solid var(--border, #2e2e33); color:var(--text, #e6e4df); vertical-align:top;">Custom Seek Step Backward / Forward (default <strong>±30s</strong>; configurable in Settings from <strong>±15s</strong> up to <strong>±10 min</strong>)</td></tr>
+          <tr><td style="padding:8px 10px; border-bottom:1px solid var(--border, #2e2e33); font-weight:700; white-space:nowrap; width:28%; vertical-align:top;"><code>D-Pad Up / Down (Playing)</code></td><td style="padding:8px 10px; border-bottom:1px solid var(--border, #2e2e33); color:var(--text, #e6e4df); vertical-align:top;">Skip directly to <strong>Previous / Next Video</strong> in the current folder (also works via <code>SELECT + L / R</code>)</td></tr>
+          <tr><td style="padding:8px 10px; border-bottom:1px solid var(--border, #2e2e33); font-weight:700; white-space:nowrap; width:28%; vertical-align:top;"><code>SELECT (Playing)</code></td><td style="padding:8px 10px; border-bottom:1px solid var(--border, #2e2e33); color:var(--text, #e6e4df); vertical-align:top;">Toggle on-screen elapsed time / progress HUD bar</td></tr>
+          <tr><td style="padding:8px 10px; border-bottom:1px solid var(--border, #2e2e33); font-weight:700; white-space:nowrap; width:28%; vertical-align:top;"><code>B (Playing)</code></td><td style="padding:8px 10px; border-bottom:1px solid var(--border, #2e2e33); color:var(--text, #e6e4df); vertical-align:top;">Save current timestamp bookmark and return cleanly to the SD File Browser menu</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 style="margin:18px 0 6px 0; font-size:1.05rem;">⚙️ Player Settings Menu Options (Press SELECT in SD File Browser)</h3>
+      <div style="overflow-x:auto;">
+        <table style="width:100%; border-collapse:collapse; font-size:0.86rem; margin-top:8px;">
+          <thead>
+            <tr>
+              <th style="text-align:left; padding:8px 10px; border-bottom:1px solid var(--border, #2e2e33); color:var(--muted, #a39f96); font-weight:600; background:var(--surface-alt, var(--tray, #26262a));">Setting Option</th>
+              <th style="text-align:left; padding:8px 10px; border-bottom:1px solid var(--border, #2e2e33); color:var(--muted, #a39f96); font-weight:600; background:var(--surface-alt, var(--tray, #26262a));">Available Values &amp; What It Does</th>
+            </tr>
+          </thead>
+          <tbody>
+          <tr><td style="padding:8px 10px; border-bottom:1px solid var(--border, #2e2e33); font-weight:700; white-space:nowrap; width:28%; vertical-align:top;"><code>1. AUTO PLAY</code></td><td style="padding:8px 10px; border-bottom:1px solid var(--border, #2e2e33); color:var(--text, #e6e4df); vertical-align:top;">Controls what happens when a video finishes:<br>&bull; <code>&lt; NEXT IN DIR &gt;</code> (Default): Automatically plays the next episode/video in the current folder.<br>&bull; <code>&lt; LOOP 1 VIDEO &gt;</code>: Seamlessly loops the current video forever.<br>&bull; <code>&lt; OFF (1 VID) &gt;</code>: Stops when the video ends and returns to the SD File Browser.<br>&bull; <code>&lt; RAND (NO ^) &gt;</code>: Picks a random video in the folder without saving finished <code>^DONE</code> marks.<br>&bull; <code>&lt; RAND (SAVE^) &gt;</code>: Picks a random unplayed video and marks each finished video as <code>^DONE</code> so shuffle never repeats an episode.</td></tr>
+          <tr><td style="padding:8px 10px; border-bottom:1px solid var(--border, #2e2e33); font-weight:700; white-space:nowrap; width:28%; vertical-align:top;"><code>2. COLOR LUT</code></td><td style="padding:8px 10px; border-bottom:1px solid var(--border, #2e2e33); color:var(--text, #e6e4df); vertical-align:top;">Applies a real-time 0-waitstate IWRAM <code>BGR555</code> color calibration lookup table:<br>&bull; <code>&lt; OFF (RAW) &gt;</code>: Unmodified raw <code>BGR555</code> video colors.<br>&bull; <code>&lt; GBA MICRO &gt;</code>: 5-photo glare-rejected 24-patch calibration tuned for GBA Micro (boosts contrast &amp; removes warm yellow wash).<br>&bull; <code>&lt; OG GBA / SP &gt;</code>: Curve tuned for unlit Original GBA &amp; frontlit AGS-001 screens.<br>&bull; <code>&lt; AGS-101 IPS &gt;</code>: Balanced curve for backlit AGS-101 and modern IPS screens.<br>&bull; <code>&lt; CUSTOM LUT &gt;</code>: Custom 32&times;3 RGB calibration slot (patchable via the 24-Patch Color Calibration Studio).</td></tr>
+          <tr><td style="padding:8px 10px; border-bottom:1px solid var(--border, #2e2e33); font-weight:700; white-space:nowrap; width:28%; vertical-align:top;"><code>3. L/R JUMP</code></td><td style="padding:8px 10px; border-bottom:1px solid var(--border, #2e2e33); color:var(--text, #e6e4df); vertical-align:top;">Sets the seek step distance for the <code>L</code> / <code>R</code> shoulder buttons during playback (<code>D-Pad Left/Right</code> is always <code>&plusmn;15s</code>): cycle between <code>&plusmn;15 SEC</code>, <code>&plusmn;30 SEC</code> (Default), <code>&plusmn;1 MIN</code>, <code>&plusmn;2 MIN</code>, <code>&plusmn;3 MIN</code>, <code>&plusmn;5 MIN</code>, and <code>&plusmn;10 MIN</code>.</td></tr>
+          <tr><td style="padding:8px 10px; border-bottom:1px solid var(--border, #2e2e33); font-weight:700; white-space:nowrap; width:28%; vertical-align:top;"><code>4. BUFFER MODE</code></td><td style="padding:8px 10px; border-bottom:1px solid var(--border, #2e2e33); color:var(--text, #e6e4df); vertical-align:top;">Selects how videos are buffered from the microSD card:<br>&bull; <code>&lt; PSRAM 0-NOI &gt;</code> (Default): Pre-loads videos <code>&le; 32 MiB</code> into the EZ-FLASH Omega DE's 32 MB PSRAM before playback for zero SD card polling noise; automatically falls back to SD streaming for videos <code>&gt; 32 MiB</code>.<br>&bull; <code>&lt; EWRAM 80KB &gt;</code>: Streams from SD in <code>80 KB</code> EWRAM burst chunks.<br>&bull; <code>&lt; SD STREAM &gt;</code>: Streams sectors directly from the microSD card on demand with instant startup.</td></tr>
+          <tr><td style="padding:8px 10px; border-bottom:1px solid var(--border, #2e2e33); font-weight:700; white-space:nowrap; width:28%; vertical-align:top;"><code>5. LOADING BAR</code></td><td style="padding:8px 10px; border-bottom:1px solid var(--border, #2e2e33); color:var(--text, #e6e4df); vertical-align:top;">Controls when the PSRAM pre-load progress bar is displayed:<br>&bull; <code>&lt; FILE ONLY &gt;</code>: Shows the progress bar when opening a file from the browser, but hides it during multi-part chapter transitions.<br>&bull; <code>&lt; SHOW ALL &gt;</code>: Always displays the PSRAM pre-load bar.<br>&bull; <code>&lt; HIDE ALL &gt;</code>: Keeps the screen black during PSRAM loading.</td></tr>
+          <tr><td style="padding:8px 10px; border-bottom:1px solid var(--border, #2e2e33); font-weight:700; white-space:nowrap; width:28%; vertical-align:top;"><code>6. CLEAN NAMES</code></td><td style="padding:8px 10px; border-bottom:1px solid var(--border, #2e2e33); color:var(--text, #e6e4df); vertical-align:top;">Toggles filename display in the SD File Browser between <code>&lt; ON (CLEAN) &gt;</code> (strips <code>[CRC32]</code>, <code>(1080p)</code>, <code>x264</code>, and release tags for tidy titles) and <code>&lt; OFF (RAW) &gt;</code> (shows full raw FAT32 filenames).</td></tr>
+          <tr><td style="padding:8px 10px; border-bottom:1px solid var(--border, #2e2e33); font-weight:700; white-space:nowrap; width:28%; vertical-align:top;"><code>7. SHUFFLE DIR</code></td><td style="padding:8px 10px; border-bottom:1px solid var(--border, #2e2e33); color:var(--text, #e6e4df); vertical-align:top;">Press <code>A</code> to immediately pick and play a random video from the current folder. Use <code>Left / Right</code> to toggle whether shuffle records finished <code>^DONE</code> marks (<code>[A:SHUF (SAVE^)]</code> vs. <code>[A:SHUF (NO ^)]</code>).</td></tr>
+          <tr><td style="padding:8px 10px; border-bottom:1px solid var(--border, #2e2e33); font-weight:700; white-space:nowrap; width:28%; vertical-align:top;"><code>8. WATCHED MARKS</code></td><td style="padding:8px 10px; border-bottom:1px solid var(--border, #2e2e33); color:var(--text, #e6e4df); vertical-align:top;">Press <code>A</code> (<code>[A: RESET WATCHED]</code>) to clear all <code>^DONE</code> finished checkmarks in the current folder.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border, #2e2e33); display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <a class="btn" href="/gbc/argie_ezflash_sd_player_v49.gba?v=4.9e" download="argie_ezflash_sd_player_v49.gba" style="border-color: var(--ok, #689d6a); font-weight:700;">⬇ Download EZ-FLASH SD Player v4.9e (argie_ezflash_sd_player_v49.gba)</a>
+        <a class="btn" href="/gbc/agv_batch_encode.py?v=4.7i" download="agv_batch_encode.py" style="border-color: var(--ok, #689d6a); font-weight:700;">🐍 Download agv_batch_encode.py (v4.7i Batch CLI)</a>
+        <a class="btn" href="/gbc/agv_encode_template.bat?v=4.7c" download="agv_encode_template.bat" style="border-color: var(--ok, #689d6a); font-weight:700;">⚙ Download agv_encode_template.bat (.BAT Launcher)</a>
+        <a class="btn" href="/gbc/ezflash-agv-docs.html" style="border-color: var(--accent, #8ab4f8); font-weight:600;">📄 EZ-FLASH Player Docs &amp; C/ASM Source &rarr;</a>
+      </div>
+    </section>
+
+
+  
+    <nav id="gbaSuiteBottomNav" aria-label="GBA Video Suite Navigation" style="display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; margin-bottom:16px;">
+        <div style="flex:1; min-width:210px; background:var(--surface, var(--card, #1f1f22)); border:1px solid var(--border, #2e2e33); border-radius:6px; padding:10px 12px; display:flex; flex-direction:column; justify-content:space-between; gap:6px;">
+          <a href="/gbc/gba-rom-encoder.html" style="font-weight:700; font-size:0.86rem; color:var(--text, #e6e4df); text-decoration:none;">1. Universal .GBA Video Encoder (Any Flashcard)</a>
+          <div style="display:flex; gap:8px; align-items:center; font-size:0.79rem;">
+            <a href="/gbc/gba-rom-encoder.html" style="color:var(--link, #8ab4f8); font-weight:400;">▶ Open Tool</a>
+            <span style="color:var(--muted, #a39f96);">·</span>
+            <a href="/gbc/gba-rom-encoder-docs.html" style="color:var(--link, #8ab4f8); font-weight:400;">📄 Docs &amp; Source</a>
+          </div>
+        </div>
+        <div style="flex:1; min-width:210px; background:var(--surface-alt, #26262a); border:1px solid var(--ok, #689d6a); border-radius:6px; padding:10px 12px; display:flex; flex-direction:column; justify-content:space-between; gap:6px;">
+          <a href="/gbc/ezflash-agv-encoder.html" style="font-weight:700; font-size:0.86rem; color:var(--text, #e6e4df); text-decoration:none;">2. EZ-FLASH .AGV SD Video Encoder + Player v4.9e</a>
+          <div style="display:flex; gap:8px; align-items:center; font-size:0.79rem;">
+            <a href="/gbc/ezflash-agv-encoder.html" style="color:var(--ok, #689d6a); font-weight:700;">▶ Open Tool</a>
+            <span style="color:var(--muted, #a39f96);">·</span>
+            <a href="/gbc/ezflash-agv-docs.html" style="color:var(--link, #8ab4f8); font-weight:400;">📄 Docs &amp; Source</a>
+          </div>
+        </div>
+        <div style="flex:1; min-width:210px; background:var(--surface, var(--card, #1f1f22)); border:1px solid var(--border, #2e2e33); border-radius:6px; padding:10px 12px; display:flex; flex-direction:column; justify-content:space-between; gap:6px;">
+          <a href="/gbc/meteo-patcher.html" style="font-weight:700; font-size:0.86rem; color:var(--text, #e6e4df); text-decoration:none;">3. Meteo 15s/30s Seek & SRAM Patcher</a>
+          <div style="display:flex; gap:8px; align-items:center; font-size:0.79rem;">
+            <a href="/gbc/meteo-patcher.html" style="color:var(--link, #8ab4f8); font-weight:400;">▶ Open Tool</a>
+            <span style="color:var(--muted, #a39f96);">·</span>
+            <a href="/gbc/meteo-patcher-docs.html" style="color:var(--link, #8ab4f8); font-weight:400;">📄 Docs &amp; Source</a>
+          </div>
+        </div>
+        <div style="flex:1; min-width:210px; background:var(--surface, var(--card, #1f1f22)); border:1px solid var(--border, #2e2e33); border-radius:6px; padding:10px 12px; display:flex; flex-direction:column; justify-content:space-between; gap:6px;">
+          <a href="/gbc/ezflash-aga-studio.html" style="font-weight:700; font-size:0.86rem; color:var(--text, #e6e4df); text-decoration:none;">4. EZ-FLASH .AGA Audio & 60fps Visualizer Studio v5.0g</a>
+          <div style="display:flex; gap:8px; align-items:center; font-size:0.79rem;">
+            <a href="/gbc/ezflash-aga-studio.html" style="color:var(--link, #8ab4f8); font-weight:400;">▶ Open Tool</a>
+            <span style="color:var(--muted, #a39f96);">·</span>
+            <a href="/gbc/ezflash-agv-docs.html" style="color:var(--link, #8ab4f8); font-weight:400;">📄 Docs &amp; Source</a>
+          </div>
+        </div>
+        <div style="flex:1; min-width:210px; background:var(--surface, var(--card, #1f1f22)); border:1px solid var(--border, #2e2e33); border-radius:6px; padding:10px 12px; display:flex; flex-direction:column; justify-content:space-between; gap:6px;">
+          <a href="/gbc/gba-color-chart.html" style="font-weight:700; font-size:0.86rem; color:var(--text, #e6e4df); text-decoration:none;">5. 24-Patch Color Calibration Studio</a>
+          <div style="display:flex; gap:8px; align-items:center; font-size:0.79rem;">
+            <a href="/gbc/gba-color-chart.html" style="color:var(--link, #8ab4f8); font-weight:400;">▶ Open Tool</a>
+            <span style="color:var(--muted, #a39f96);">·</span>
+            <a href="/gbc/ezflash-agv-docs.html" style="color:var(--link, #8ab4f8); font-weight:400;">📄 Docs &amp; Source</a>
+          </div>
+        </div>
+    </nav>
   </div>
     <script>
     const themeBtn = document.getElementById('themeBtn');

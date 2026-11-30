@@ -1,34 +1,47 @@
 #!/usr/bin/env python3
 """
-Argie EZ-FLASH Omega DE .AGA Audio & Podcast/Lecture Batch Converter (v5.0d)
+Argie EZ-FLASH Omega DE .AGA Audio & Podcast/Lecture Batch Converter (v5.0g)
 ===========================================================================
 Converts ANY audio or video file (.mp3, .flac, .m4a, .wav, .ogg, .opus, .aac,
 .mp4, .mkv, .webm, .mov, .avi) into a compact .AGA (Argie GBA Audio) file for
 argie_ezflash_aga_player.gba on EZ-FLASH Omega Definitive Edition!
 
-Features:
-- Accepts both AUDIO files (music albums, podcasts, audiobooks) and VIDEO files
-  (YouTube lectures, talks, interviews, music videos) without needing to strip
-  the video track first!
-- Automatically extracts embedded album cover art or a video thumbnail frame
-  (or renders a clean 240x160 title card) and stores it as ONE shared 240x160
-  keyframe slot (~12 KB total overhead) for the GBA SD Browser 60x40 preview!
-- Encodes 8-bit signed DirectSound DMA PCM audio at:
-    * 16384 Hz (Standard Music & Podcast: ~0.95 MiB/min, 33 min in <32 MiB)
-    * 21024 Hz (Hi-Fi Music Stereo-Downmix: ~1.22 MiB/min, 26 min in <32 MiB)
-    * 13379 Hz (Long Lecture / Audiobook:  ~0.78 MiB/min, 41 min in <32 MiB)
-  (Tracks >32 MiB play seamlessly up to 4 GB via the v4.8c non-blocking chainer!)
-- Encodes at ~50x to 100x realtime using FFmpeg + NumPy.
+What's New in v5.0g (Windows Python 3.13 Unicode & 300-Track Playlist Fix):
+- 100% Unicode & Emoji Safe on Windows (Python 3.11 / 3.12 / 3.13):
+  * Eliminates `subprocess.run(..., text=True)` Windows cp1252 `_readerthread`
+    crashes (`UnicodeDecodeError: 'charmap' codec can't decode byte 0x8d`) by
+    reading raw binary pipes and decoding with `utf-8 (errors='replace')`.
+  * Reconfigures `sys.stdout` and `sys.stderr` to UTF-8 with replacement so
+    filenames with emoji (🤍, ✨), Nordic/European letters (Ø, ö, é), or special
+    slashes (⁄) never crash the Windows console.
+  * Automatically transliterates output `.aga` filenames to clean FAT32/GBA-safe
+    ASCII (`Ø -> O`, `⁄ -> -`, stripping emoji & trailing spaces) so GBA FatFs
+    always displays the full song title instead of falling back to `8.3` (`SWUM~1.AGA`).
+  * Smart Resume / Auto-Rename: if you re-run after an interrupted batch, any
+    already-converted `.aga` tracks in `aga_out/` (even with old Unicode names)
+    are automatically renamed to clean ASCII and skipped in 0.00s (pass
+    `--overwrite` to force re-encoding).
 """
 
 import argparse
 import glob
 import os
+import re
 import shutil
 import struct
 import subprocess
 import sys
-import tempfile
+import time
+import unicodedata
+
+# Ensure Windows cp1252 console never crashes when printing Unicode/emoji filenames
+try:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    if hasattr(sys.stderr, "reconfigure"):
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
 
 try:
     import numpy as np
@@ -40,25 +53,96 @@ SUPPORTED_EXTS = {
     ".mp4", ".mkv", ".webm", ".mov", ".avi", ".m4v", ".ts", ".flv", ".mpg", ".mpeg"
 }
 
+TRANSLIT_MAP = {
+    "Ø": "O", "ø": "o", "Æ": "AE", "æ": "ae", "Œ": "OE", "œ": "oe",
+    "ß": "ss", "Ł": "L", "ł": "l", "Đ": "D", "đ": "d", "Ð": "D", "ð": "d",
+    "Þ": "Th", "þ": "th", "⁄": "-", "∕": "-", "／": "-", "＼": "-",
+    "–": "-", "—": "-", "―": "-", "−": "-", "…": "...",
+    "‘": "'", "’": "'", "‚": "'", "´": "'", "`": "'",
+    "“": "'", "”": "'", "„": "'", "«": "'", "»": "'",
+    "×": "x", "÷": "/", "｜": "-", "|": "-"
+}
+
+
+def sanitize_gba_stem(stem):
+    """
+    Transliterates a Unicode/emoji filename stem into a clean, readable ASCII
+    filename stem safe for Windows, FAT32, and GBA FatFs (CP437).
+    """
+    s = str(stem or "")
+    for k, v in TRANSLIT_MAP.items():
+        if k in s:
+            s = s.replace(k, v)
+    # Decompose accented Latin characters (e.g., é -> e) and drop combining marks / emoji
+    s = unicodedata.normalize("NFKD", s)
+    out_chars = []
+    for ch in s:
+        code = ord(ch)
+        if 32 <= code <= 126:
+            if ch in '<>:"/\\|?*':
+                out_chars.append("-")
+            else:
+                out_chars.append(ch)
+        else:
+            out_chars.append(" ")
+    cleaned = "".join(out_chars)
+    cleaned = re.sub(r"\s+", " ", cleaned).strip(" ._-")
+    if not cleaned:
+        cleaned = "Track"
+    # Keep stem under 110 chars so FAT32 LFN + folder path stays compact
+    if len(cleaned) > 110:
+        cleaned = cleaned[:110].rstrip(" ._-")
+    return cleaned
+
+
+def find_windows_ffmpeg_candidates():
+    cands = []
+    script_dir = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.getcwd()
+    cands.append(os.path.join(script_dir, "ffmpeg.exe"))
+    cands.append(os.path.join(os.getcwd(), "ffmpeg.exe"))
+    cands.append(r"C:\ffmpeg\bin\ffmpeg.exe")
+    cands.append(r"C:\ProgramData\chocolatey\bin\ffmpeg.exe")
+
+    local_app = os.environ.get("LOCALAPPDATA", "")
+    user_prof = os.environ.get("USERPROFILE", "")
+    if local_app:
+        cands.append(os.path.join(local_app, "Microsoft", "WinGet", "Links", "ffmpeg.exe"))
+        winget_pkgs = os.path.join(local_app, "Microsoft", "WinGet", "Packages")
+        if os.path.isdir(winget_pkgs):
+            for root, _dirs, files in os.walk(winget_pkgs):
+                if "ffmpeg.exe" in files:
+                    cands.append(os.path.join(root, "ffmpeg.exe"))
+    if user_prof:
+        cands.append(os.path.join(user_prof, "scoop", "shims", "ffmpeg.exe"))
+        cands.append(os.path.join(user_prof, "scoop", "apps", "ffmpeg", "current", "bin", "ffmpeg.exe"))
+
+    cands.append(os.path.expanduser("~/.local/bin/ffmpeg"))
+    return cands
+
 
 def find_ffmpeg():
     exe = shutil.which("ffmpeg")
     if exe:
-        return exe
+        return os.path.abspath(exe)
+    for cand in find_windows_ffmpeg_candidates():
+        if cand and os.path.isfile(cand):
+            return os.path.abspath(cand)
     try:
         import imageio_ffmpeg
-        return imageio_ffmpeg.get_ffmpeg_exe()
+        return os.path.abspath(imageio_ffmpeg.get_ffmpeg_exe())
     except Exception:
         pass
-    raise RuntimeError("FFmpeg not found! Install ffmpeg or 'pip install imageio-ffmpeg'.")
+    raise RuntimeError("FFmpeg not found! Install ffmpeg or run: pip install imageio-ffmpeg")
 
 
 def get_duration_sec(ffmpeg_exe, path):
+    """Reads media duration using raw bytes pipe (never triggers Windows cp1252 _readerthread!)."""
     p = subprocess.run(
         [ffmpeg_exe, "-hide_banner", "-i", path],
-        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE
     )
-    text = p.stderr or ""
+    text = (p.stderr or b"").decode("utf-8", errors="replace")
     for line in text.splitlines():
         if "Duration:" in line:
             try:
@@ -133,7 +217,6 @@ def encode_single_keyframe_agv_slot(rgb24_bytes):
     modes = bytearray(600)
     payload = bytearray()
 
-    # Evaluate all 60x40 = 2400 4x4 cells
     cell_infos = []
     for cy in range(0, H, 4):
         for cx in range(0, W, 4):
@@ -172,7 +255,6 @@ def encode_single_keyframe_agv_slot(rgb24_bytes):
                         mask |= (1 << bit_i)
                 cell_infos.append((span, c0, c1, mask))
 
-    # Cap m=2 cells to top 1000 highest-contrast cells so total frame size <= 600 + 1000*6 + 1400*2 = 9,400 bytes <= 10,240
     spans = sorted([info[0] for info in cell_infos if info[0] > 0], reverse=True)
     thr = spans[999] if len(spans) > 1000 else 1
 
@@ -192,6 +274,17 @@ def encode_single_keyframe_agv_slot(rgb24_bytes):
     return bytes(out)
 
 
+def is_valid_aga_file(path):
+    try:
+        if not os.path.isfile(path) or os.path.getsize(path) < 1024:
+            return False
+        with open(path, "rb") as f:
+            magic = f.read(4)
+        return magic == b"AGV1"
+    except Exception:
+        return False
+
+
 def convert_to_aga(
     ffmpeg_exe,
     input_path,
@@ -202,7 +295,7 @@ def convert_to_aga(
     voice_mode=False,
     cover_path=None
 ):
-    t0 = os.times()[4]
+    t0 = time.perf_counter()
     dur_sec = get_duration_sec(ffmpeg_exe, input_path)
 
     # 1. Extract and encode single shared 240x160 cover art / lecture thumbnail in AGV1 Mode 3 4x4 cell format
@@ -224,7 +317,8 @@ def convert_to_aga(
     ]
     pa = subprocess.run(cmd_aud, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     if pa.returncode != 0 or len(pa.stdout) == 0:
-        raise RuntimeError(f"Audio extraction failed for {input_path}: {pa.stderr.decode('utf-8', 'ignore')}")
+        err_msg = (pa.stderr or b"").decode("utf-8", errors="replace").strip()
+        raise RuntimeError(f"Audio extraction failed for {input_path}: {err_msg}")
 
     raw_pcm = pa.stdout
     real_dur = len(raw_pcm) / float(audio_rate)
@@ -275,7 +369,7 @@ def convert_to_aga(
         f.write(frame_blob)
         f.write(audio_bytes)
 
-    elapsed = max(0.001, os.times()[4] - t0)
+    elapsed = max(0.001, time.perf_counter() - t0)
     out_mb = os.path.getsize(output_path) / (1024.0 * 1024.0)
     speed_x = real_dur / elapsed
     print(
@@ -304,7 +398,7 @@ def collect_inputs(paths):
 
 def main():
     ap = argparse.ArgumentParser(
-        description="Argie EZ-FLASH Omega DE .AGA Audio & Podcast/Lecture Batch Converter (v5.0d)"
+        description="Argie EZ-FLASH Omega DE .AGA Audio & Podcast/Lecture Batch Converter (v5.0g)"
     )
     ap.add_argument("inputs", nargs="*", help="Input audio/video files or folders (.mp3, .flac, .m4a, .wav, .mp4, .mkv, .webm, .mov)")
     ap.add_argument("-i", "--input", help="Single input file or folder")
@@ -314,6 +408,8 @@ def main():
     ap.add_argument("--volume", type=float, default=1.0, help="Audio gain multiplier after dynaudnorm + soft limiter (default: 1.0)")
     ap.add_argument("--voice", action="store_true", help="Enable Spoken-Word / Podcast / Lecture vocal bandpass + clarity filter")
     ap.add_argument("--cover", help="Optional custom cover image (.png / .jpg) for the 240x160 thumbnail slot")
+    ap.add_argument("--overwrite", action="store_true", help="Re-encode even if the output .aga file already exists in aga_out")
+    ap.add_argument("--keep-unicode-names", action="store_true", help="Keep raw Unicode characters in output .aga filenames instead of GBA-safe ASCII transliteration")
     args = ap.parse_args()
 
     raw_inputs = list(args.inputs or [])
@@ -332,14 +428,32 @@ def main():
     ffmpeg_exe = find_ffmpeg()
     out_arg = args.output or "aga_out"
 
-    print(f"=== Argie .AGA Audio & Podcast/Lecture Converter v5.0d ({len(files)} file(s), {args.rate} Hz) ===")
+    print(f"=== Argie .AGA Audio & Podcast/Lecture Converter v5.0g ({len(files)} file(s), {args.rate} Hz) ===")
+    ok_count = 0
+    skip_count = 0
+    err_count = 0
     for idx, in_path in enumerate(files, 1):
-        stem = os.path.splitext(os.path.basename(in_path))[0]
+        raw_stem = os.path.splitext(os.path.basename(in_path))[0]
+        clean_stem = raw_stem.strip() if args.keep_unicode_names else sanitize_gba_stem(raw_stem)
         if len(files) == 1 and out_arg.lower().endswith(".aga"):
             out_path = out_arg
         else:
             os.makedirs(out_arg, exist_ok=True)
-            out_path = os.path.join(out_arg, f"{stem}.aga")
+            out_path = os.path.join(out_arg, f"{clean_stem}.aga")
+            # Check if an older run already wrote raw_stem.aga with Unicode characters
+            old_unicode_path = os.path.join(out_arg, f"{raw_stem}.aga")
+            if old_unicode_path != out_path and os.path.isfile(old_unicode_path) and not os.path.isfile(out_path):
+                try:
+                    os.replace(old_unicode_path, out_path)
+                    print(f"[{idx}/{len(files)}] Renamed existing Unicode track -> {os.path.basename(out_path)}")
+                except Exception:
+                    pass
+
+        if not args.overwrite and is_valid_aga_file(out_path):
+            print(f"[{idx}/{len(files)}] [SKIP - ALREADY CONVERTED] {os.path.basename(out_path)}")
+            skip_count += 1
+            continue
+
         print(f"[{idx}/{len(files)}] Converting: {in_path} -> {out_path}")
         try:
             convert_to_aga(
@@ -352,8 +466,12 @@ def main():
                 voice_mode=args.voice,
                 cover_path=args.cover
             )
+            ok_count += 1
         except Exception as e:
             print(f"[ERROR] {in_path}: {e}")
+            err_count += 1
+
+    print(f"=== Finished! Converted: {ok_count} | Skipped (already done): {skip_count} | Errors: {err_count} ===")
 
 
 if __name__ == "__main__":

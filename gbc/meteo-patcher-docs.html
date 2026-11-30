@@ -189,52 +189,16 @@
 </head>
 <body>
   <div class="container">
-    <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:8px;padding:9px 12px;margin-bottom:16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12px;">
-  <span style="font-weight:700;color:var(--text);">Saved Builds (Compare Any Version):</span>
-  <a href="gba-video-studio-v37.html" style="padding:4px 9px;border-radius:5px;text-decoration:none;background:var(--surface);color:var(--text);border:1px solid var(--border);">v3.7 Classic 1x1 (7d73ab0)</a>
-  <a href="gba-video-studio-v53.html" style="padding:4px 9px;border-radius:5px;text-decoration:none;background:var(--surface);color:var(--text);border:1px solid var(--border);">v5.3 Pre-Rollback (50e436f)</a>
-  <a href="gba-video-studio-v38a.html" style="padding:4px 9px;border-radius:5px;text-decoration:none;background:var(--surface);color:var(--text);border:1px solid var(--border);">v3.8a EWRAM Initial (3f852c3)</a>
-  <a href="gba-video-studio-ewram.html" style="padding:4px 9px;border-radius:5px;text-decoration:none;background:#2b3a4a;color:#8ab4f8;border:1px solid #8ab4f8;font-weight:700;">v3.8f EWRAM + TATE + .GBA Auto-Chain + SD v2.5 (Latest)</a>
-</div>
-    <header>
+<header>
       <div>
         <h1>📄 Meteo Patcher — ARM7TDMI Offsets & .IPS Downloads <span class="badge">v3.1 · Technical Reference & Batch Tools</span></h1>
         <p class="subtitle">
-          ARM7TDMI ROM patch offsets, ADPCM sync details, and offline <code>.ips</code> / <code>.py</code> / <code>.bat</code> downloads for <a href="/gbc/meteo-patcher.html">Meteo 15s/30s Seek &amp; SRAM Patcher</a> · <a href="/gbc/">← Back to Retro ROM Studio</a>
+          ARM7TDMI ROM patch offsets, ADPCM sync details, and offline <code>.ips</code> / <code>.py</code> / <code>.bat</code> downloads for <a href="/gbc/meteo-patcher.html">Meteo 15s/30s Seek &amp; SRAM Patcher</a>
         </p>
       </div>
       <button id="themeBtn" type="button">Switch to Light</button>
     </header>
-    
-    <nav aria-label="GBA Video Suite Navigation" style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
-      
-        <div style="flex:1; min-width:240px; background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:10px 12px; display:flex; flex-direction:column; justify-content:space-between; gap:6px;">
-          <a href="/gbc/gba-rom-encoder.html" style="font-weight:700; font-size:0.88rem; color:var(--text); text-decoration:none;">1. Universal .GBA Video Encoder (Any Flashcard)</a>
-          <div style="display:flex; gap:8px; align-items:center; font-size:0.79rem;">
-            <a href="/gbc/gba-rom-encoder.html" style="color:var(--link); font-weight:400;">▶ Open Tool</a>
-            <span style="color:var(--muted);">·</span>
-            <a href="/gbc/gba-rom-encoder-docs.html" style="color:var(--link); font-weight:400;">📄 Docs & Source</a>
-          </div>
-        </div>
-        <div style="flex:1; min-width:240px; background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:10px 12px; display:flex; flex-direction:column; justify-content:space-between; gap:6px;">
-          <a href="/gbc/ezflash-agv-encoder.html" style="font-weight:700; font-size:0.88rem; color:var(--text); text-decoration:none;">2. EZ-FLASH .AGV SD Encoder + Player v3.5</a>
-          <div style="display:flex; gap:8px; align-items:center; font-size:0.79rem;">
-            <a href="/gbc/ezflash-agv-encoder.html" style="color:var(--link); font-weight:400;">▶ Open Tool</a>
-            <span style="color:var(--muted);">·</span>
-            <a href="/gbc/ezflash-agv-docs.html" style="color:var(--link); font-weight:400;">📄 Docs & Source</a>
-          </div>
-        </div>
-        <div style="flex:1; min-width:240px; background:var(--surface-alt); border:1px solid var(--ok); border-radius:6px; padding:10px 12px; display:flex; flex-direction:column; justify-content:space-between; gap:6px;">
-          <a href="/gbc/meteo-patcher.html" style="font-weight:700; font-size:0.88rem; color:var(--text); text-decoration:none;">3. Meteo 15s/30s Seek & SRAM Patcher</a>
-          <div style="display:flex; gap:8px; align-items:center; font-size:0.79rem;">
-            <a href="/gbc/meteo-patcher.html" style="color:var(--link); font-weight:400;">▶ Open Tool</a>
-            <span style="color:var(--muted);">·</span>
-            <a href="/gbc/meteo-patcher-docs.html" style="color:var(--ok); font-weight:700;">📄 Docs & Downloads</a>
-          </div>
-        </div>
-    </nav>
-    
-    <section class="card" style="border-color:var(--ok);">
+<section class="card" style="border-color:var(--ok);">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
         <h2 style="margin:0;">1. Standalone .IPS Patches &amp; Python / Windows Batch Scripts</h2>
         <a class="btn" href="/gbc/meteo-patcher.html" style="border-color:var(--ok); font-weight:600;">← Back to Meteo .GBA Patcher</a>
@@ -292,6 +256,49 @@
     </section>
 
 
+  
+    <nav id="gbaSuiteBottomNav" aria-label="GBA Video Suite Navigation" style="display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; margin-bottom:16px;">
+        <div style="flex:1; min-width:210px; background:var(--surface, var(--card, #1f1f22)); border:1px solid var(--border, #2e2e33); border-radius:6px; padding:10px 12px; display:flex; flex-direction:column; justify-content:space-between; gap:6px;">
+          <a href="/gbc/gba-rom-encoder.html" style="font-weight:700; font-size:0.86rem; color:var(--text, #e6e4df); text-decoration:none;">1. Universal .GBA Video Encoder (Any Flashcard)</a>
+          <div style="display:flex; gap:8px; align-items:center; font-size:0.79rem;">
+            <a href="/gbc/gba-rom-encoder.html" style="color:var(--link, #8ab4f8); font-weight:400;">▶ Open Tool</a>
+            <span style="color:var(--muted, #a39f96);">·</span>
+            <a href="/gbc/gba-rom-encoder-docs.html" style="color:var(--link, #8ab4f8); font-weight:400;">📄 Docs &amp; Source</a>
+          </div>
+        </div>
+        <div style="flex:1; min-width:210px; background:var(--surface, var(--card, #1f1f22)); border:1px solid var(--border, #2e2e33); border-radius:6px; padding:10px 12px; display:flex; flex-direction:column; justify-content:space-between; gap:6px;">
+          <a href="/gbc/ezflash-agv-encoder.html" style="font-weight:700; font-size:0.86rem; color:var(--text, #e6e4df); text-decoration:none;">2. EZ-FLASH .AGV SD Video Encoder + Player v4.9e</a>
+          <div style="display:flex; gap:8px; align-items:center; font-size:0.79rem;">
+            <a href="/gbc/ezflash-agv-encoder.html" style="color:var(--link, #8ab4f8); font-weight:400;">▶ Open Tool</a>
+            <span style="color:var(--muted, #a39f96);">·</span>
+            <a href="/gbc/ezflash-agv-docs.html" style="color:var(--link, #8ab4f8); font-weight:400;">📄 Docs &amp; Source</a>
+          </div>
+        </div>
+        <div style="flex:1; min-width:210px; background:var(--surface, var(--card, #1f1f22)); border:1px solid var(--border, #2e2e33); border-radius:6px; padding:10px 12px; display:flex; flex-direction:column; justify-content:space-between; gap:6px;">
+          <a href="/gbc/meteo-patcher.html" style="font-weight:700; font-size:0.86rem; color:var(--text, #e6e4df); text-decoration:none;">3. Meteo 15s/30s Seek & SRAM Patcher</a>
+          <div style="display:flex; gap:8px; align-items:center; font-size:0.79rem;">
+            <a href="/gbc/meteo-patcher.html" style="color:var(--link, #8ab4f8); font-weight:400;">▶ Open Tool</a>
+            <span style="color:var(--muted, #a39f96);">·</span>
+            <a href="/gbc/meteo-patcher-docs.html" style="color:var(--link, #8ab4f8); font-weight:400;">📄 Docs &amp; Source</a>
+          </div>
+        </div>
+        <div style="flex:1; min-width:210px; background:var(--surface, var(--card, #1f1f22)); border:1px solid var(--border, #2e2e33); border-radius:6px; padding:10px 12px; display:flex; flex-direction:column; justify-content:space-between; gap:6px;">
+          <a href="/gbc/ezflash-aga-studio.html" style="font-weight:700; font-size:0.86rem; color:var(--text, #e6e4df); text-decoration:none;">4. EZ-FLASH .AGA Audio & 60fps Visualizer Studio v5.0g</a>
+          <div style="display:flex; gap:8px; align-items:center; font-size:0.79rem;">
+            <a href="/gbc/ezflash-aga-studio.html" style="color:var(--link, #8ab4f8); font-weight:400;">▶ Open Tool</a>
+            <span style="color:var(--muted, #a39f96);">·</span>
+            <a href="/gbc/ezflash-agv-docs.html" style="color:var(--link, #8ab4f8); font-weight:400;">📄 Docs &amp; Source</a>
+          </div>
+        </div>
+        <div style="flex:1; min-width:210px; background:var(--surface, var(--card, #1f1f22)); border:1px solid var(--border, #2e2e33); border-radius:6px; padding:10px 12px; display:flex; flex-direction:column; justify-content:space-between; gap:6px;">
+          <a href="/gbc/gba-color-chart.html" style="font-weight:700; font-size:0.86rem; color:var(--text, #e6e4df); text-decoration:none;">5. 24-Patch Color Calibration Studio</a>
+          <div style="display:flex; gap:8px; align-items:center; font-size:0.79rem;">
+            <a href="/gbc/gba-color-chart.html" style="color:var(--link, #8ab4f8); font-weight:400;">▶ Open Tool</a>
+            <span style="color:var(--muted, #a39f96);">·</span>
+            <a href="/gbc/ezflash-agv-docs.html" style="color:var(--link, #8ab4f8); font-weight:400;">📄 Docs &amp; Source</a>
+          </div>
+        </div>
+    </nav>
   </div>
     <script>
     const themeBtn = document.getElementById('themeBtn');

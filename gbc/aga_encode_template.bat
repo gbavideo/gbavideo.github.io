@@ -1,28 +1,29 @@
 @echo off
-REM ============================================================================
-REM Argie EZ-FLASH Omega DE .AGA Audio & Podcast/Lecture Launcher (v5.0)
-REM Zero-IF Windows Batch Template - Drop audio OR video files (.mp3, .flac,
-REM .m4a, .wav, .ogg, .mp4, .mkv, .webm, .mov) onto this .bat or double-click
-REM to convert all media files in the current folder to .AGA!
-REM ============================================================================
+REM ===========================================================================
+REM EZ-FLASH Omega / DE .AGA Audio & Podcast Batch Launcher (v5.0g)
+REM Zero-if, drag-and-drop safe (even with parentheses/spaces in folder paths!)
+REM Place this .bat file and aga_batch_encode.py in the folder with your
+REM .mp3 / .flac / .m4a / .wav / .ogg / .mp4 / .mkv files and double-click,
+REM or drag-and-drop files or folders onto this .bat file!
+REM ===========================================================================
+cd /d "%~dp0"
 
-set "AGA_RATE=16384"
+REM Choose ONE audio mode & sample rate below (uncomment your preferred line):
+
+REM Option 1: Hi-Fi 21024 Hz Music Mode (Crispest treble for music & chiptunes; ~1.2 MB/min)
+set "AGA_RATE=--rate 21024"
+
+REM Option 2: Standard 16384 Hz Balanced Mode (Great all-around music & talk; ~0.95 MB/min)
+REM set "AGA_RATE=--rate 16384"
+
+REM Option 3: Spoken-Word 13379 Hz Podcast & Lecture Mode (90Hz-6kHz vocal clarity boost; ~0.78 MB/min)
+REM set "AGA_RATE=--voice --rate 13379"
+
 set "AGA_VOL=1.6"
 set "AGA_OUT=aga_out"
 
-REM Uncomment the line below for Spoken-Word Podcasts & YouTube Lectures (13379 Hz + Vocal Clarity):
-REM set "AGA_VOICE=--voice --rate 13379"
-
-REM Uncomment the line below for Hi-Fi 21024 Hz Music Mode:
-REM set "AGA_HI=--rate 21024"
-
-echo ======================================================================
-echo  Argie .AGA Audio ^& YouTube Podcast/Lecture Batch Converter (v5.0)
-echo  Output Folder: %AGA_OUT%   Sample Rate: %AGA_RATE% Hz
-echo ======================================================================
-
-python "%~dp0aga_batch_encode.py" --rate %AGA_RATE% --volume %AGA_VOL% %AGA_VOICE% %AGA_HI% -o "%AGA_OUT%" %*
-
 echo.
-echo Done! Copy your .aga files and argie_ezflash_aga_player.gba to your SD card.
+echo Starting EZ-FLASH .AGA Batch Encoder (v5.0g)...
+python "%~dp0aga_batch_encode.py" %* %AGA_RATE% --vol %AGA_VOL% -o "%AGA_OUT%"
+echo.
 pause
