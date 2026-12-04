@@ -1,6 +1,6 @@
 @echo off
 REM ============================================================================
-REM Argie's EZ-FLASH .AGV & .GBA Batch Encoder - Windows .bat Template (v4.7c)
+REM Argie's EZ-FLASH .AGV & .GBA Batch Encoder - Windows .bat Template (v4.9f)
 REM Zero-if edition: immune to cmd.exe quote / parenthesis / backslash errors!
 REM Put this .bat and agv_batch_encode.py inside your videos folder and double-click,
 REM or edit INPUT_PATH below, or drag-and-drop a video file/folder onto this .bat!
@@ -20,6 +20,10 @@ REM Leave FPS blank (or 0 / source) to automatically use the source video's FPS!
 REM Leave KBPS blank for automatic 150 kbps (100 kbps for >48m movies)
 set "FPS="
 set "KBPS=150"
+REM AUDIO_RATE options: 21024 (Ultra Hi-Fi default), 18157, 16384, 13379, or 10512
+set "AUDIO_RATE=21024"
+REM Set VOICE_COMP=1 to enable spoken-word / lecture / dialogue clarity compression (independent of AUDIO_RATE!)
+set "VOICE_COMP=0"
 set "VOLUME=1.0"
 set "BASS_BOOST=1.0"
 
@@ -49,7 +53,7 @@ REM Set NO_RECURSIVE=1 to only scan top-level folder (skip subfolders)
 set "NO_RECURSIVE=0"
 
 echo ============================================================================
-echo Launching Argie's Batch Encoder v4.7c...
+echo Launching Argie's Batch Encoder v4.9f...
 echo ============================================================================
 
 python "%~dp0agv_batch_encode.py" %*

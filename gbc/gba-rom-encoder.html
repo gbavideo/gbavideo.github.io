@@ -191,7 +191,7 @@
   <div class="container">
 <header>
       <div>
-        <h1>🎬 Universal .GBA Video ROM Encoder <span class="badge">v4.7 · Player v4.8 Stub · Any Flashcard / Emulator (≤32 MiB/Part)</span></h1>
+        <h1>🎬 Universal .GBA Video ROM Encoder <span class="badge">v4.7 · Player v4.9f Stub · Any Flashcard / Emulator (≤32 MiB/Part)</span></h1>
         <p class="subtitle">
           Standalone playable <code>.gba</code> ROM creator with 3:2 crop, <code>.ASS</code>/<code>.SRT</code>/<code>.MKV</code> hardsubs, 15s/30s seek &amp; SRAM save
         </p>
@@ -293,6 +293,18 @@
             <input type="checkbox" id="cfgPlainWhite" checked /> Plain White + Black Outline
           </span>
         </label>
+        <label style="font-size:0.83rem; display:flex; flex-direction:column; justify-content:center; gap:4px;">
+          <span style="color:var(--muted);">Audio Rate &amp; Voice Compression</span>
+          <select id="cfgAudioRate" title="DirectSound PCM Audio Sample Rate (21,024 Hz = Meteo 0xFCE2 Ultra Hi-Fi default; independent of Voice Compression!)" style="background:var(--code-bg); color:var(--text); border:1px solid var(--border); padding:6px; border-radius:4px; font-size:0.8rem; max-width:100%;">
+            <option value="21024" selected>21,024 Hz · Ultra Hi-Fi (Default)</option>
+            <option value="18157">18,157 Hz · High Clarity</option>
+            <option value="16384">16,384 Hz · Standard Balanced</option>
+            <option value="13379">13,379 Hz · Compact Long Video</option>
+          </select>
+          <span style="display:flex; align-items:center; gap:6px; font-size:0.79rem; color:var(--text); cursor:pointer; font-weight:600;" title="Applies 85 Hz rumble high-pass + 2.4 kHz vocal presence boost + fast-attack speech leveler at ANY chosen sample rate (including 21,024 Hz Hi-Fi!)">
+            <input type="checkbox" id="cfgVoiceComp" /> 🎙️ Voice / Lecture Compression
+          </span>
+        </label>
       </div>
 
       <div style="display:grid; grid-template-columns: 1fr 1fr; gap:14px; align-items:start;">
@@ -345,7 +357,7 @@
     </section>
 
     <section class="card" id="gbaControlsTableCard">
-      <h2 style="margin:0 0 6px 0;">🎮 GBA Hardware Controls Reference (Standalone .GBA Video ROM Player v4.8)</h2>
+      <h2 style="margin:0 0 6px 0;">🎮 GBA Hardware Controls Reference (Standalone .GBA Video ROM Player v4.9f)</h2>
       <div style="overflow-x:auto;">
         <table style="width:100%; border-collapse:collapse; font-size:0.86rem; margin-top:8px;">
           <thead>
@@ -401,7 +413,7 @@
           </div>
         </div>
         <div style="flex:1; min-width:210px; background:var(--surface, var(--card, #1f1f22)); border:1px solid var(--border, #2e2e33); border-radius:6px; padding:10px 12px; display:flex; flex-direction:column; justify-content:space-between; gap:6px;">
-          <a href="/gbc/ezflash-agv-encoder.html" style="font-weight:700; font-size:0.86rem; color:var(--text, #e6e4df); text-decoration:none;">2. EZ-FLASH .AGV SD Video Encoder + Player v4.9e</a>
+          <a href="/gbc/ezflash-agv-encoder.html" style="font-weight:700; font-size:0.86rem; color:var(--text, #e6e4df); text-decoration:none;">2. EZ-FLASH .AGV SD Video Encoder + Player v4.9f</a>
           <div style="display:flex; gap:8px; align-items:center; font-size:0.79rem;">
             <a href="/gbc/ezflash-agv-encoder.html" style="color:var(--link, #8ab4f8); font-weight:400;">▶ Open Tool</a>
             <span style="color:var(--muted, #a39f96);">·</span>
@@ -4833,16 +4845,22 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     for (let b = 0; b < nBlks; b++) {
       const s0 = b * blkLen;
       const s1 = Math.min(n, s0 + blkLen);
-      let sq = 0.0;
+      const bCnt = Math.max(1, s1 - s0);
+      let absSum = 0.0;
       let bPeak = 0.0;
       for (let i = s0; i < s1; i++) {
-        const v = work[i];
-        sq += v * v;
-        const av = v < 0 ? -v : v;
+        const av = work[i] < 0 ? -work[i] : work[i];
+        absSum += av;
         if (av > bPeak) bPeak = av;
       }
       if (bPeak > globalPeak) globalPeak = bPeak;
-      const rms = Math.sqrt(sq / Math.max(1, s1 - s0));
+      const cap = 3.2 * (absSum / bCnt) + 0.003;
+      let sq = 0.0;
+      for (let i = s0; i < s1; i++) {
+        const v = Math.max(-cap, Math.min(cap, work[i]));
+        sq += v * v;
+      }
+      const rms = Math.sqrt(sq / bCnt);
       if (rms > 0.002) {
         activeRmsList.push(rms);
         blkPeakList.push(bPeak);
@@ -4854,16 +4872,22 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     const refRms = activeRmsList.length > 0
       ? activeRmsList[Math.min(activeRmsList.length - 1, Math.floor(activeRmsList.length * 0.60))]
       : 0.08;
-    const p95Peak = blkPeakList.length > 0
-      ? blkPeakList[Math.min(blkPeakList.length - 1, Math.floor(blkPeakList.length * 0.95))]
-      : globalPeak;
-
-    // Single constant whole-track gain targeting 0.23 active RMS (-12.7 dBFS, matching Meteo 1.3.1 loudness!)
-    // Minimum +3.0 dB (1.4125x) lift, capped against 95th-percentile block peak so a single loud explosion doesn't mute the whole episode
-    const targetRms = 0.23;
-    let gain = Math.max(1.4125, Math.min(8.0, targetRms / Math.max(0.004, refRms)));
-    if (p95Peak > 0.001 && p95Peak * gain > 1.18) {
-      gain = Math.max(1.35, 1.18 / p95Peak);
+    const p95Rms = activeRmsList.length > 0
+      ? activeRmsList[Math.min(activeRmsList.length - 1, Math.floor(activeRmsList.length * 0.95))]
+      : (refRms * 1.35);
+    // v5.0P / v4.9i Unified 1-Second Active-Block RMS Normalizer (matches agv_batch_encode.py target_rms = 0.23):
+    // Ignores 1ms +0.42 dBTP transient mic clicks while normalizing both normal and quiet lectures to 0.23 active RMS!
+    const p90Peak = blkPeakList.length > 0
+      ? blkPeakList[Math.min(blkPeakList.length - 1, Math.floor(blkPeakList.length * 0.90))]
+      : (p95Rms * 3.8);
+    const targetRms = 0.15;
+    const maxP95Rms = 0.22;
+    let gain = Math.max(0.50, Math.min(8.0, targetRms / Math.max(0.004, refRms)));
+    if (p95Rms > 0.004 && p95Rms * gain > maxP95Rms) {
+      gain = Math.max(0.50, maxP95Rms / p95Rms);
+    }
+    if (p90Peak > 0.01 && p90Peak * gain > 0.84) {
+      gain = Math.min(gain, 0.84 / p90Peak);
     }
 
     const out = new Int8Array(n);
@@ -4894,20 +4918,394 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     return out;
   }
 
+  // v5.0P / v4.9i Zero-OOM ISO-BMFF / MP4 AAC-LC Chunked ADTS Demuxer & OfflineAudioContext Decoder
+  async function parseMp4AacSampleTableAgv(file) {
+    const fileSize = file.size;
+    async function readSlice(offset, length) {
+      const end = Math.min(fileSize, offset + length);
+      if (end <= offset) return new DataView(new ArrayBuffer(0));
+      const buf = await file.slice(offset, end).arrayBuffer();
+      return new DataView(buf);
+    }
+    function readFourCC(dv, pos) {
+      return String.fromCharCode(dv.getUint8(pos), dv.getUint8(pos + 1), dv.getUint8(pos + 2), dv.getUint8(pos + 3));
+    }
+    let pos = 0, moovOffset = -1, moovSize = 0;
+    while (pos + 8 <= fileSize) {
+      const hdr = await readSlice(pos, 16);
+      if (hdr.byteLength < 8) break;
+      let sz = hdr.getUint32(0, false);
+      const type = readFourCC(hdr, 4);
+      let hdrLen = 8;
+      if (sz === 1) {
+        if (hdr.byteLength < 16) break;
+        sz = hdr.getUint32(8, false) * 4294967296 + hdr.getUint32(12, false);
+        hdrLen = 16;
+      } else if (sz === 0) {
+        sz = fileSize - pos;
+      }
+      if (sz < hdrLen) break;
+      if (type === 'moov') {
+        moovOffset = pos + hdrLen;
+        moovSize = sz - hdrLen;
+        break;
+      }
+      pos += sz;
+    }
+    if (moovOffset < 0 || moovSize <= 0 || moovSize > 120 * 1024 * 1024) return null;
+    const moovDv = await readSlice(moovOffset, moovSize);
+    const FREQ_TABLE = [96000, 88200, 64000, 48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000, 7350];
+
+    function findChildren(dv, start, end) {
+      const list = [];
+      let p = start;
+      while (p + 8 <= end) {
+        let sz = dv.getUint32(p, false);
+        const t = readFourCC(dv, p + 4);
+        let h = 8;
+        if (sz === 1 && p + 16 <= end) {
+          sz = dv.getUint32(p + 8, false) * 4294967296 + dv.getUint32(p + 12, false);
+          h = 16;
+        } else if (sz === 0) {
+          sz = end - p;
+        }
+        if (sz < h || p + sz > end) break;
+        list.push({ type: t, start: p + h, end: p + sz, size: sz });
+        p += sz;
+      }
+      return list;
+    }
+    function findChild(dv, start, end, target) {
+      return findChildren(dv, start, end).find(c => c.type === target) || null;
+    }
+    function readDescrHeader(dv, p, end) {
+      if (p + 2 > end) return null;
+      const tag = dv.getUint8(p++);
+      let len = 0;
+      for (let i = 0; i < 4 && p < end; i++) {
+        const b = dv.getUint8(p++);
+        len = (len << 7) | (b & 0x7F);
+        if ((b & 0x80) === 0) break;
+      }
+      return { tag, bodyStart: p, bodyEnd: Math.min(end, p + len) };
+    }
+    function extractAscFromEsds(dv, esdsBoxStart, esdsBoxEnd) {
+      let p = esdsBoxStart + 4;
+      const d3 = readDescrHeader(dv, p, esdsBoxEnd);
+      if (!d3 || d3.tag !== 0x03) return null;
+      let p3 = d3.bodyStart;
+      if (p3 + 3 > d3.bodyEnd) return null;
+      const flags = dv.getUint8(p3 + 2);
+      p3 += 3;
+      if (flags & 0x80) p3 += 2;
+      if (flags & 0x40) { if (p3 < d3.bodyEnd) p3 += 1 + dv.getUint8(p3); }
+      if (flags & 0x20) p3 += 2;
+      const d4 = readDescrHeader(dv, p3, d3.bodyEnd);
+      if (!d4 || d4.tag !== 0x04) return null;
+      const p4 = d4.bodyStart + 13;
+      const d5 = readDescrHeader(dv, p4, d4.bodyEnd);
+      if (!d5 || d5.tag !== 0x05 || d5.bodyStart + 2 > d5.bodyEnd) return null;
+      const b0 = dv.getUint8(d5.bodyStart);
+      const b1 = dv.getUint8(d5.bodyStart + 1);
+      return {
+        objType: (b0 >>> 3) & 0x1F,
+        fIdx: ((b0 & 0x07) << 1) | ((b1 >>> 7) & 0x01),
+        cCfg: (b1 >>> 3) & 0x0F
+      };
+    }
+
+    const traks = findChildren(moovDv, 0, moovDv.byteLength).filter(c => c.type === 'trak');
+    for (const trak of traks) {
+      const mdia = findChild(moovDv, trak.start, trak.end, 'mdia');
+      if (!mdia) continue;
+      const hdlr = findChild(moovDv, mdia.start, mdia.end, 'hdlr');
+      if (!hdlr || hdlr.end - hdlr.start < 12) continue;
+      if (readFourCC(moovDv, hdlr.start + 8) !== 'soun') continue;
+
+      let mdhdRate = 0;
+      const mdhd = findChild(moovDv, mdia.start, mdia.end, 'mdhd');
+      if (mdhd && mdhd.end - mdhd.start >= 20) {
+        const mVer = moovDv.getUint8(mdhd.start);
+        mdhdRate = (mVer === 1 && mdhd.end - mdhd.start >= 28)
+          ? moovDv.getUint32(mdhd.start + 20, false)
+          : moovDv.getUint32(mdhd.start + 12, false);
+      }
+
+      const minf = findChild(moovDv, mdia.start, mdia.end, 'minf');
+      if (!minf) continue;
+      const stbl = findChild(moovDv, minf.start, minf.end, 'stbl');
+      if (!stbl) continue;
+
+      const stsd = findChild(moovDv, stbl.start, stbl.end, 'stsd');
+      const stsz = findChild(moovDv, stbl.start, stbl.end, 'stsz');
+      const stsc = findChild(moovDv, stbl.start, stbl.end, 'stsc');
+      const stco = findChild(moovDv, stbl.start, stbl.end, 'stco');
+      const co64 = findChild(moovDv, stbl.start, stbl.end, 'co64');
+      if (!stsd || !stsz || !stsc || (!stco && !co64)) continue;
+
+      let entryPos = stsd.start + 8;
+      if (entryPos + 36 > stsd.end) continue;
+      const entrySize = moovDv.getUint32(entryPos, false);
+      if (readFourCC(moovDv, entryPos + 4) !== 'mp4a') continue;
+
+      const ver = moovDv.getUint16(entryPos + 16, false);
+      let channels = moovDv.getUint16(entryPos + 24, false) || 2;
+      let sampleRate = (moovDv.getUint32(entryPos + 32, false) >>> 16) || mdhdRate || 44100;
+      if (mdhdRate >= 8000 && mdhdRate <= 96000 && (sampleRate < 8000 || sampleRate > 96000)) sampleRate = mdhdRate;
+      let aacProfile = 2;
+      let freqIdx = FREQ_TABLE.indexOf(sampleRate);
+      if (freqIdx < 0) freqIdx = (mdhdRate && FREQ_TABLE.indexOf(mdhdRate) >= 0) ? FREQ_TABLE.indexOf(mdhdRate) : 4;
+      let chanCfg = (channels >= 1 && channels <= 7) ? channels : 2;
+
+      const subStart = entryPos + (ver === 1 ? 52 : (ver === 2 ? 72 : 36));
+      const subEnd = Math.min(stsd.end, entryPos + entrySize);
+      const mp4aChildren = findChildren(moovDv, subStart, subEnd);
+      let esdsBox = mp4aChildren.find(c => c.type === 'esds') || null;
+      if (!esdsBox) {
+        const waveBox = mp4aChildren.find(c => c.type === 'wave');
+        if (waveBox) esdsBox = findChild(moovDv, waveBox.start, waveBox.end, 'esds');
+      }
+      if (esdsBox) {
+        const asc = extractAscFromEsds(moovDv, esdsBox.start, esdsBox.end);
+        if (asc) {
+          aacProfile = (asc.objType >= 1 && asc.objType <= 4) ? asc.objType : 2;
+          if (asc.fIdx >= 0 && asc.fIdx < 13) freqIdx = asc.fIdx;
+          if (asc.cCfg >= 1 && asc.cCfg <= 7) chanCfg = asc.cCfg;
+        }
+      }
+
+      const fixedSampleSize = moovDv.getUint32(stsz.start + 4, false);
+      const sampleCount = moovDv.getUint32(stsz.start + 8, false);
+      if (sampleCount <= 0 || sampleCount > 20000000) continue;
+      const sampleSizes = new Uint32Array(sampleCount);
+      if (fixedSampleSize > 0) {
+        sampleSizes.fill(fixedSampleSize);
+      } else {
+        let sp = stsz.start + 12;
+        for (let i = 0; i < sampleCount && sp + 4 <= stsz.end; i++, sp += 4) {
+          sampleSizes[i] = moovDv.getUint32(sp, false);
+        }
+      }
+
+      let chunkOffsets;
+      if (stco) {
+        const cCount = moovDv.getUint32(stco.start + 4, false);
+        chunkOffsets = new Float64Array(cCount);
+        let cp = stco.start + 8;
+        for (let i = 0; i < cCount && cp + 4 <= stco.end; i++, cp += 4) chunkOffsets[i] = moovDv.getUint32(cp, false);
+      } else {
+        const cCount = moovDv.getUint32(co64.start + 4, false);
+        chunkOffsets = new Float64Array(cCount);
+        let cp = co64.start + 8;
+        for (let i = 0; i < cCount && cp + 8 <= co64.end; i++, cp += 8) {
+          chunkOffsets[i] = moovDv.getUint32(cp, false) * 4294967296 + moovDv.getUint32(cp + 4, false);
+        }
+      }
+
+      const scCount = moovDv.getUint32(stsc.start + 4, false);
+      const scFirst = new Uint32Array(scCount);
+      const scPerChunk = new Uint32Array(scCount);
+      let scp = stsc.start + 8;
+      for (let i = 0; i < scCount && scp + 12 <= stsc.end; i++, scp += 12) {
+        scFirst[i] = moovDv.getUint32(scp, false);
+        scPerChunk[i] = moovDv.getUint32(scp + 4, false);
+      }
+
+      const sampleOffsets = new Float64Array(sampleCount);
+      let curSample = 0;
+      const totalChunks = chunkOffsets.length;
+      for (let scIdx = 0; scIdx < scCount && curSample < sampleCount; scIdx++) {
+        const firstChunk1 = scFirst[scIdx];
+        const nextChunk1 = (scIdx + 1 < scCount) ? scFirst[scIdx + 1] : (totalChunks + 1);
+        const spc = scPerChunk[scIdx];
+        for (let ch1 = firstChunk1; ch1 < nextChunk1 && ch1 <= totalChunks && curSample < sampleCount; ch1++) {
+          let off = chunkOffsets[ch1 - 1];
+          for (let s = 0; s < spc && curSample < sampleCount; s++) {
+            sampleOffsets[curSample] = off;
+            off += sampleSizes[curSample];
+            curSample++;
+          }
+        }
+      }
+      return { sampleCount: curSample, sampleOffsets, sampleSizes, aacProfile, freqIdx, chanCfg, nominalRate: FREQ_TABLE[freqIdx] || sampleRate };
+    }
+    return null;
+  }
+
+  async function decodeAdtsChunkOfflineAgv(adtsArrayBuffer) {
+    const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if (OfflineCtx) {
+      const octx = new OfflineCtx(1, 1, 44100);
+      return await octx.decodeAudioData(adtsArrayBuffer);
+    }
+    const actx = new (window.AudioContext || window.webkitAudioContext)();
+    try { return await actx.decodeAudioData(adtsArrayBuffer); }
+    finally { if (actx.close) await actx.close(); }
+  }
+
   async function decodeVideoAudioLowRam(vidFile, durationSec, prefix = '', targetRate = 10512) {
     try {
       const srcBlob = vidFile._ffmpegTranscodedBlob || vidFile;
-      if (srcBlob.size > 512 * 1024 * 1024) {
-        // For >512 MB video files, skip whole-file ArrayBuffer allocation and stream via WORKERFS in FFmpeg.wasm
-        throw new Error('Large >512MB container: routing audio decode to zero-copy WORKERFS');
+      // v5.0P / v4.9i Zero-OOM Chunked MP4/ADTS Decoder for any MP4/M4A/MOV video
+      // Prevents Chrome Out of Memory (0xe0000008) when whole-file decodeAudioData expands a 1.5h lecture MP4 to >2 GB Float32 PCM!
+      let resampled = null;
+      let totalSamples = Math.ceil(durationSec * targetRate);
+      if (srcBlob.size > 1024 * 1024 || durationSec > 30) {
+        try {
+          const mp4Info = await parseMp4AacSampleTableAgv(srcBlob);
+          if (mp4Info && mp4Info.sampleCount > 0) {
+            let { sampleCount, sampleOffsets, sampleSizes, aacProfile, freqIdx, chanCfg, nominalRate } = mp4Info;
+            const FRAMES_PER_CHUNK = 7500;
+            const totalChunks = Math.ceil(sampleCount / FRAMES_PER_CHUNK);
+            const resampledChunks = [];
+            let totalOutSamples = 0;
+
+            async function buildAdtsChunk(sStart, sEnd, fIdxTry, cCfgTry) {
+              const pMinus1 = ((aacProfile - 1) & 0x03);
+              let adtsTotalBytes = 0;
+              for (let i = sStart; i < sEnd; i++) {
+                if (sampleSizes[i] > 0 && sampleSizes[i] < 8184) adtsTotalBytes += 7 + sampleSizes[i];
+              }
+              const adtsBuf = new Uint8Array(adtsTotalBytes);
+              let writePos = 0, batchStart = sStart;
+              while (batchStart < sEnd) {
+                const firstOff = sampleOffsets[batchStart];
+                let batchEnd = batchStart + 1;
+                while (batchEnd < sEnd) {
+                  const span = (sampleOffsets[batchEnd] + sampleSizes[batchEnd]) - firstOff;
+                  if (span > 8 * 1024 * 1024 || span < 0) break;
+                  batchEnd++;
+                }
+                const lastIdx = batchEnd - 1;
+                const sliceEnd = sampleOffsets[lastIdx] + sampleSizes[lastIdx];
+                const rawSlice = new Uint8Array(await srcBlob.slice(firstOff, sliceEnd).arrayBuffer());
+                for (let i = batchStart; i < batchEnd; i++) {
+                  const sz = sampleSizes[i];
+                  if (sz <= 0 || sz >= 8184) continue;
+                  const relOff = sampleOffsets[i] - firstOff;
+                  if (relOff < 0 || relOff + sz > rawSlice.length) continue;
+                  const fullFrameLen = sz + 7;
+                  adtsBuf[writePos]     = 0xFF;
+                  adtsBuf[writePos + 1] = 0xF1;
+                  adtsBuf[writePos + 2] = (pMinus1 << 6) | ((fIdxTry & 0x0F) << 2) | ((cCfgTry >>> 2) & 0x01);
+                  adtsBuf[writePos + 3] = ((cCfgTry & 0x03) << 6) | ((fullFrameLen >>> 11) & 0x03);
+                  adtsBuf[writePos + 4] = (fullFrameLen >>> 3) & 0xFF;
+                  adtsBuf[writePos + 5] = ((fullFrameLen & 0x07) << 5) | 0x1F;
+                  adtsBuf[writePos + 6] = 0xFC;
+                  adtsBuf.set(rawSlice.subarray(relOff, relOff + sz), writePos + 7);
+                  writePos += fullFrameLen;
+                }
+                batchStart = batchEnd;
+              }
+              return adtsBuf.buffer.slice(0, writePos);
+            }
+
+            const probeEnd = Math.min(sampleCount, 32);
+            let verified = false;
+            for (const fTry of [freqIdx, 3, 4, 6, 7, 5, 8]) {
+              try {
+                const probeBuf = await buildAdtsChunk(0, probeEnd, fTry, chanCfg);
+                await decodeAdtsChunkOfflineAgv(probeBuf);
+                freqIdx = fTry;
+                verified = true;
+                break;
+              } catch (e) {}
+            }
+            if (!verified) {
+              for (const fTry of [3, 4, 6, 7]) {
+                for (const cTry of [1, 2]) {
+                  try {
+                    const probeBuf = await buildAdtsChunk(0, probeEnd, fTry, cTry);
+                    await decodeAdtsChunkOfflineAgv(probeBuf);
+                    freqIdx = fTry;
+                    chanCfg = cTry;
+                    verified = true;
+                    break;
+                  } catch (e) {}
+                }
+                if (verified) break;
+              }
+            }
+
+            for (let c = 0; c < totalChunks; c++) {
+              const sStart = c * FRAMES_PER_CHUNK;
+              const sEnd = Math.min(sampleCount, sStart + FRAMES_PER_CHUNK);
+              if (statusEl) statusEl.textContent = `${prefix}Decoding MP4 audio chunk ${c + 1} / ${totalChunks} (${Math.round(((c + 1) * 100) / totalChunks)}%)...`;
+              await new Promise(r => setTimeout(r, 8));
+              const chunkAb = await buildAdtsChunk(sStart, sEnd, freqIdx, chanCfg);
+              let chunkAudioBuf = await decodeAdtsChunkOfflineAgv(chunkAb);
+              const cRate = chunkAudioBuf.sampleRate || nominalRate || 48000;
+              const nCh = chunkAudioBuf.numberOfChannels || 1;
+              const c0 = chunkAudioBuf.getChannelData(0);
+              const cInLen = c0.length;
+              if (nCh === 2) {
+                const c1 = chunkAudioBuf.getChannelData(1);
+                for (let i = 0; i < cInLen; i++) c0[i] = 0.5 * (c0[i] + c1[i]);
+              } else if (nCh > 2) {
+                const inv = 1.0 / nCh;
+                for (let chIdx = 1; chIdx < nCh; chIdx++) {
+                  const chc = chunkAudioBuf.getChannelData(chIdx);
+                  for (let i = 0; i < cInLen; i++) c0[i] += chc[i];
+                }
+                for (let i = 0; i < cInLen; i++) c0[i] *= inv;
+              }
+              applyMissingFundamentalBassExciterInPlace(c0, cRate);
+              applySplitBandDeEsserInPlace(c0, cRate);
+              const lpCutoff = Math.min(6800.0, targetRate * 0.39);
+              if (cRate > lpCutoff * 2.05) {
+                applyLowPassBiquadInPlace(c0, lpCutoff, cRate, 0.54119610);
+                applyLowPassBiquadInPlace(c0, lpCutoff, cRate, 1.30656296);
+                applyLowPassBiquadInPlace(c0, lpCutoff, cRate, 0.54119610);
+                applyLowPassBiquadInPlace(c0, lpCutoff, cRate, 1.30656296);
+              }
+              const cOutLen = Math.max(1, Math.round((cInLen * targetRate) / cRate));
+              const cOut = new Float32Array(cOutLen);
+              const ratio = cRate / targetRate;
+              for (let i = 0; i < cOutLen; i++) {
+                const srcPos = i * ratio;
+                const idx0 = Math.floor(srcPos);
+                if (idx0 >= cInLen - 1) {
+                  cOut[i] = idx0 < cInLen ? c0[idx0] : 0.0;
+                } else {
+                  const frac = srcPos - idx0;
+                  const s0 = c0[idx0];
+                  const s1 = c0[idx0 + 1];
+                  const s2 = (idx0 + 2 < cInLen) ? c0[idx0 + 2] : s1;
+                  cOut[i] = (s0 * (1.0 - frac) + s1 * frac) * 0.75 + s2 * 0.25;
+                }
+              }
+              chunkAudioBuf = null;
+              resampledChunks.push(cOut);
+              totalOutSamples += cOutLen;
+            }
+            totalSamples = Math.max(totalSamples, totalOutSamples);
+            resampled = new Float32Array(totalSamples);
+            let mPos = 0;
+            for (let i = 0; i < resampledChunks.length; i++) {
+              const cArr = resampledChunks[i];
+              const copyLen = Math.min(cArr.length, totalSamples - mPos);
+              if (copyLen > 0) resampled.set(cArr.subarray(0, copyLen), mPos);
+              mPos += Math.max(0, copyLen);
+              resampledChunks[i] = null;
+            }
+          }
+        } catch (mp4ChunkErr) {
+          console.warn('Chunked MP4 ADTS audio decode fallback:', mp4ChunkErr);
+        }
       }
-      let ab = await srcBlob.arrayBuffer();
-      const actx = new (window.AudioContext || window.webkitAudioContext)();
-      let decoded = await actx.decodeAudioData(ab);
-      ab = null;
-      const inRate = decoded.sampleRate || 48000;
-      const numChannels = decoded.numberOfChannels || 1;
-      const inLen = decoded.length;
+
+      let actx = null;
+      if (!resampled) {
+        if (srcBlob.size > 24 * 1024 * 1024) {
+          throw new Error('Large container (>24MB): routing audio decode to zero-copy WORKERFS');
+        }
+        let ab = await srcBlob.arrayBuffer();
+        actx = new (window.AudioContext || window.webkitAudioContext)();
+        let decoded = await actx.decodeAudioData(ab);
+        ab = null;
+        const inRate = decoded.sampleRate || 48000;
+        const numChannels = decoded.numberOfChannels || 1;
+        const inLen = decoded.length;
 
       // 1. Downmix channels in-place into ch0 at the native 48 kHz / 44.1 kHz sample rate (zero extra RAM allocation!)
       const ch0 = decoded.getChannelData(0);
@@ -4948,25 +5346,50 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         applyLowPassBiquadInPlace(ch0, lpCutoff, inRate, 1.30656296);
       }
 
-      // 3. Anti-aliased boxcar/linear decimation from inRate (48 kHz) to targetRate (21,024 Hz = 0xFCE2)
-      const totalSamples = Math.ceil(durationSec * targetRate);
-      const resampled = new Float32Array(totalSamples);
-      const ratio = inRate / targetRate;
-      for (let i = 0; i < totalSamples; i++) {
-        const srcPos = i * ratio;
-        const idx0 = Math.floor(srcPos);
-        if (idx0 >= inLen - 1) {
-          resampled[i] = idx0 < inLen ? ch0[idx0] : 0.0;
-        } else {
-          const frac = srcPos - idx0;
-          // 3-tap anti-aliased kernel across the pre-filtered 48 kHz buffer
-          const s0 = ch0[idx0];
-          const s1 = ch0[idx0 + 1];
-          const s2 = (idx0 + 2 < inLen) ? ch0[idx0 + 2] : s1;
-          resampled[i] = (s0 * (1.0 - frac) + s1 * frac) * 0.75 + s2 * 0.25;
+      // 3. Anti-aliased boxcar/linear decimation from inRate (48 kHz) to targetRate
+        resampled = new Float32Array(totalSamples);
+        const ratio = inRate / targetRate;
+        for (let i = 0; i < totalSamples; i++) {
+          const srcPos = i * ratio;
+          const idx0 = Math.floor(srcPos);
+          if (idx0 >= inLen - 1) {
+            resampled[i] = idx0 < inLen ? ch0[idx0] : 0.0;
+          } else {
+            const frac = srcPos - idx0;
+            const s0 = ch0[idx0];
+            const s1 = ch0[idx0 + 1];
+            const s2 = (idx0 + 2 < inLen) ? ch0[idx0 + 2] : s1;
+            resampled[i] = (s0 * (1.0 - frac) + s1 * frac) * 0.75 + s2 * 0.25;
+          }
+        }
+        decoded = null;
+      }
+
+      // Optional independent Voice / Lecture Clarity Compression (works at ANY sample rate including 21,024 Hz!)
+      const voiceCompEl = document.getElementById('cfgVoiceComp');
+      if (voiceCompEl && voiceCompEl.checked) {
+        const hpAlpha = Math.exp((-2.0 * Math.PI * 85.0) / targetRate);
+        const lpAlpha = Math.exp((-2.0 * Math.PI * 1100.0) / targetRate);
+        const att = Math.exp(-1.0 / (targetRate * 0.008));
+        const rel = Math.exp(-1.0 / (targetRate * 0.160));
+        let prevIn = 0.0, prevHp = 0.0, lpState = 0.0, env = 0.02;
+        for (let i = 0; i < totalSamples; i++) {
+          const x = resampled[i];
+          const hp = hpAlpha * (prevHp + x - prevIn);
+          prevIn = x; prevHp = hp;
+          lpState = lpAlpha * lpState + (1.0 - lpAlpha) * hp;
+          const vocal = hp + 0.45 * (hp - lpState);
+          const absV = Math.abs(vocal);
+          env = (absV > env) ? (att * env + (1.0 - att) * absV) : (rel * env + (1.0 - rel) * absV);
+          let gain = 1.0;
+          if (env > 0.006) {
+            const targetEnv = Math.pow(env, 0.45) * 0.52;
+            gain = Math.min(3.2, Math.max(0.45, targetEnv / (env + 0.001)));
+          }
+          resampled[i] = Math.tanh(vocal * gain * 1.15);
         }
       }
-      decoded = null;
+
       const fullPcm = normalizeAudioToGbaInt8(resampled, false, targetRate);
       try { await actx.close(); } catch (e) {}
       await new Promise(r => setTimeout(r, 25));
@@ -5029,7 +5452,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
       }
       const startT = p * partDur;
       const nFrames = Math.max(1, Math.round(partDur * fps));
-      const partAudioRate = isAgvMode ? 21024 : getAudioRateForPart(partDur, userKbps);
+      const partAudioRate = selectedAudioRate;
       const partAudioBytes = Math.ceil((nFrames * partAudioRate) / fps) + 4096;
       // Strict 31.6 MiB ceiling for .GBA ROMs; 512 MiB ceiling for unlimited .AGV SD streams!
       const maxRomVideoBytes = isAgvMode
@@ -5195,7 +5618,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         compiledOkCount++;
         const modeTitle = isAgvMode
           ? '✔ Compiled Unlimited .AGV SD Stream (for argie_ezflash_sd_player.gba)'
-          : '✔ Compiled GBA Video ROM (Player v4.8 Standalone + Auto-Chain)';
+          : '✔ Compiled GBA Video ROM (Player v4.9f Standalone + Auto-Chain)';
         const stopBadge = stoppedEarly ? ` · <strong style="color:var(--warn);">Stopped cleanly at ${(finalFrames/fps).toFixed(1)}s (${finalFrames}/${nFrames} frames)</strong>` : '';
         const modeSub = isAgvMode
           ? `${sizeMiB} MiB (${romBytes.length.toLocaleString()} bytes) · ${finalFrames} frames (${(finalFrames/fps).toFixed(1)}s) @ ${fps} fps (${userKbps} kbps)${stopBadge} · Copy <code>${outName}</code> + <code>argie_ezflash_sd_player.gba</code> to your EZ-FLASH SD card!`

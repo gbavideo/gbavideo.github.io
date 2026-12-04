@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 r"""
-GBA Video Studio & Overnight Batch Encoder v4.7i (agv_batch_encode.py / gba_video_studio.py)
+GBA Video Studio & Overnight Batch Encoder v4.9f (agv_batch_encode.py / gba_video_studio.py)
 ===========================================================================================
 Created by Gemini 4 Argon (argie) for Kestrel (@OkLynx) & #aivillage — CC0 / Public Domain
 
@@ -378,7 +378,7 @@ def choose_smart_fps(orig_fps, duration_sec, user_fps=None):
     f = orig_fps
     while f > 30.5:
         f *= 0.5
-    # v4.7i: Keep full 24 fps even on >48m feature films so 23.976/24 fps movies never suffer 20 fps 5:6 cadence panning stutter!
+    # v4.9f: Keep full 24 fps even on >48m feature films so 23.976/24 fps movies never suffer 20 fps 5:6 cadence panning stutter!
     return min(24, max(10, int(round(f))))
 
 
@@ -1083,15 +1083,23 @@ def decode_and_normalize_audio(
     start_t=None,
     part_dur=None,
     bass_boost=BASS_BOOST,
-    sub_extract_target=None
+    sub_extract_target=None,
+    voice_mode=False
 ):
     target_dur = part_dur if part_dur is not None else duration_sec
     total_samples = max(1, int(math.ceil(target_dur * AUDIO_RATE)))
+    nyq_lp = min(9200, max(4800, int(AUDIO_RATE * 0.45)))
     punch_db = round(4.5 * max(0.0, float(bass_boost)), 2)
-    if punch_db > 0.05:
-        af_chain = f"highpass=f=38,equalizer=f=165:t=q:w=0.9:g={punch_db},equalizer=f=5600:t=q:w=1.2:g=-6,lowpass=f=6800,lowpass=f=6800"
+    if voice_mode:
+        af_chain = (
+            f"highpass=f=85,equalizer=f=2400:t=q:w=1.1:g=3.2,lowpass=f={nyq_lp},"
+            f"compand=attacks=0.002:decays=0.06:points=-80/-80|-18/-18|-6/-10|0/-12:gain=3,"
+            f"dynaudnorm=f=150:g=7:p=0.95:m=8.0:r=0.25:s=12.0:b=1"
+        )
+    elif punch_db > 0.05:
+        af_chain = f"highpass=f=38,equalizer=f=165:t=q:w=0.9:g={punch_db},equalizer=f=5600:t=q:w=1.2:g=-6,lowpass=f={nyq_lp},lowpass=f={nyq_lp}"
     else:
-        af_chain = "highpass=f=85,equalizer=f=5600:t=q:w=1.2:g=-6,lowpass=f=6800,lowpass=f=6800"
+        af_chain = f"highpass=f=85,equalizer=f=5600:t=q:w=1.2:g=-6,lowpass=f={nyq_lp},lowpass=f={nyq_lp}"
     time_args = []
     if start_t is not None and part_dur is not None:
         time_args = ['-ss', f"{start_t:.3f}", '-t', f"{part_dur:.3f}"]
@@ -1153,7 +1161,9 @@ def decode_and_normalize_audio(
                 n_b = max(1, (c_len + AUDIO_RATE - 1) // AUDIO_RATE)
                 for b in range(n_b):
                     seg = proc_core[b * AUDIO_RATE:min(c_len, (b + 1) * AUDIO_RATE)]
-                    rms = float(np.sqrt(np.mean(seg * seg)))
+                    cap = 3.2 * float(np.mean(np.abs(seg))) + 0.003
+                    seg_c = np.clip(seg, -cap, cap)
+                    rms = float(np.sqrt(np.mean(seg_c * seg_c)))
                     b_pk = float(np.max(np.abs(seg)))
                     if rms > 0.002:
                         active_rms.append(rms)
@@ -1215,13 +1225,17 @@ def decode_and_normalize_audio(
                 return bytearray(total_samples)
 
     try:
-        ref_rms = float(np.percentile(active_rms, 60)) if active_rms else 0.08
-        p95_peak = float(np.percentile(blk_peaks, 95)) if blk_peaks else max(0.001, overall_peak)
+        ref_rms = float(np.percentile(active_rms, 65 if voice_mode else 60)) if active_rms else 0.08
+        p95_rms = float(np.percentile(active_rms, 95)) if active_rms else ref_rms * 1.35
+        p90_peak = float(np.percentile(blk_peaks, 90)) if blk_peaks else (p95_rms * 3.8)
 
-        target_rms = 0.23 * float(volume_mult)
-        gain = max(1.4125 * float(volume_mult), min(8.0, target_rms / max(0.004, ref_rms)))
-        if p95_peak > 0.001 and p95_peak * gain > 1.18:
-            gain = max(1.35 * float(volume_mult), 1.18 / p95_peak)
+        target_rms = (0.15 if voice_mode else 0.13) * float(volume_mult)
+        gain = max(0.50 * float(volume_mult), min(8.0 * float(volume_mult), target_rms / max(0.004, ref_rms)))
+        max_p95_rms = (0.24 if voice_mode else 0.22) * float(volume_mult)
+        if p95_rms > 0.004 and p95_rms * gain > max_p95_rms:
+            gain = max(0.50 * float(volume_mult), max_p95_rms / p95_rms)
+        if p90_peak > 0.01 and p90_peak * gain > 0.84 * float(volume_mult):
+            gain = min(gain, (0.84 * float(volume_mult)) / p90_peak)
 
         spool.seek(0)
         out_pcm = bytearray(n_total)
@@ -1266,7 +1280,7 @@ _BI4 = np.arange(4, dtype=np.int64).reshape(1, 1, 4)
 
 def encode_frame_numpy(rgb_bytes, prev_cells, is_kf, skip_thr, solid_thr, mode2_thr, max_frame_bytes):
     """
-    Vectorized NumPy encoder (v4.7i, 2.5x faster bit-exact) for one 240x160 RGB24 frame into AGV1 4x4 cell bitstream.
+    Vectorized NumPy encoder (v4.9f, 2.5x faster bit-exact) for one 240x160 RGB24 frame into AGV1 4x4 cell bitstream.
     prev_cells is shaped (2400, 16, 3) uint8 and updated in-place.
     """
     arr = np.frombuffer(rgb_bytes, dtype=np.uint8).reshape(40, 4, 60, 4, 3)
@@ -1859,11 +1873,13 @@ def encode_single_video_file(video_path, out_dir, args, stem_group=None):
             s_title_str = f", title='{s_meta.get('display_title')}'" if s_meta.get('display_title') else ""
             print(f"  [Sub] Selected embedded track #{chosen_sub_idx + 1}/{len(info['sub_streams'])} (0:s:{chosen_sub_idx}, lang={s_meta.get('lang', 'und')}{s_title_str})")
         sub_target = (chosen_sub_idx, tmp_sub_full) if (has_emb_subs and info['has_audio']) else None
-        audio_mode_str = "5.1 Surround Leveler" if info['is_surround_51'] else "Linear Stereo/Mono PCM"
-        print(f"  [1/3] Decoding & de-essing 21,024 Hz (0xFCE2) DirectSound audio ({audio_mode_str})...")
+        voice_tag = " + Voice Compression" if getattr(args, 'voice', False) else ""
+        audio_mode_str = ("5.1 Surround Leveler" if info['is_surround_51'] else "Linear Stereo/Mono PCM") + voice_tag
+        print(f"  [1/3] Decoding & de-essing {AUDIO_RATE:,} Hz DirectSound audio ({audio_mode_str})...")
         pcm_bytes = decode_and_normalize_audio(
             abs_video, dur, args.volume, info['is_surround_51'],
-            bass_boost=args.bass_boost, sub_extract_target=sub_target
+            bass_boost=args.bass_boost, sub_extract_target=sub_target,
+            voice_mode=getattr(args, 'voice', False)
         ) if info['has_audio'] else bytearray()
 
         if not args.no_subs:
@@ -2124,7 +2140,7 @@ def collect_video_files(inputs, recursive=True, include_partial=False):
                 pass
 
     if not found:
-        print(f"[DIAG] Batch Encoder v4.7i scanned: {scanned_dirs or normalized_inputs}")
+        print(f"[DIAG] Batch Encoder v4.9f scanned: {scanned_dirs or normalized_inputs}")
         print(f"[DIAG] Raw CLI args received: {sys.argv[1:]}")
         for sd in (scanned_dirs or [script_dir]):
             if os.path.isdir(sd):
@@ -2216,17 +2232,24 @@ def apply_bat_env_defaults(args):
         args.overwrite = True
     if _clean(os.environ.get("NO_RECURSIVE")) == "1":
         args.no_recursive = True
+    env_rate = _clean(os.environ.get("AUDIO_RATE"))
+    if env_rate and env_rate.isdigit():
+        args.rate = int(env_rate)
+    if _clean(os.environ.get("VOICE_COMP")) == "1":
+        args.voice = True
     return args
 
 
 def main():
     parser = argparse.ArgumentParser(
-        description="GBA Video Studio & Overnight Multi-Video Batch Encoder v4.7i (.AGV SD Stream + .GBA ROM Compiler)"
+        description="GBA Video Studio & Overnight Multi-Video Batch Encoder v4.9f (.AGV SD Stream + .GBA ROM Compiler)"
     )
     parser.add_argument('inputs', nargs='*', help="Video files or folder(s) to batch-encode (default: current directory)")
     parser.add_argument('-o', '--out-dir', default=None, help="Output folder (default: same folder as each video)")
     parser.add_argument('--kbps', '--bitrate-kbps', dest='kbps', type=float, default=VIDEO_KBPS, help="Target video bitrate in kbps (default: auto 150 kbps, 100 kbps for >48m movies)")
     parser.add_argument('--fps', type=float, default=VIDEO_FPS, help="Target framerate (default: auto 24 / 20 fps)")
+    parser.add_argument('--rate', type=int, default=21024, choices=[10512, 13379, 16384, 18157, 21024], help="DirectSound PCM audio sample rate in Hz (default: 21024 Hi-Fi; also supports 18157, 16384, 13379, 10512)")
+    parser.add_argument('--voice', action='store_true', help="Enable Spoken-Word / Lecture / Dialogue vocal clarity compression (independent of --rate!)")
     parser.add_argument('--volume', type=float, default=1.0, help="Audio volume multiplier (default: 1.0)")
     parser.add_argument('--bass-boost', type=float, default=BASS_BOOST, help="Psychoacoustic GBA sub-bass harmonic exciter + 165 Hz punch (default: 1.0, try 1.5 for bass-heavy music videos, 0 to disable)")
     parser.add_argument('--contrast', type=float, default=CONTRAST, help=f"GBA LCD contrast boost (default: {CONTRAST})")
@@ -2247,8 +2270,11 @@ def main():
     parser.add_argument('--parts', type=int, default=None, help="Legacy compatibility flag")
     parser.add_argument('--no-recursive', action='store_true', help="Only scan the top-level directory (do not scan subfolders)")
     parser.add_argument('--overwrite', action='store_true', help="Re-encode even if output file already exists")
+    global AUDIO_RATE
     args = parser.parse_args(sanitize_windows_argv(sys.argv[1:]))
     args = apply_bat_env_defaults(args)
+    if getattr(args, 'rate', None):
+        AUDIO_RATE = int(args.rate)
 
     if args.both or (args.gba and args.agv):
         args.format = 'both'
@@ -2274,9 +2300,9 @@ def main():
         sys.exit(0)
 
     print("======================================================================")
-    print(f"  GBA Video Studio & Batch Encoder v4.7i - {len(videos)} video(s) queued")
+    print(f"  GBA Video Studio & Batch Encoder v4.9f - {len(videos)} video(s) queued")
     print(f"  FFmpeg: {FFMPEG_BIN}")
-    print(f"  Output: .{args.format.upper()} | Audio: 21,024 Hz (0xFCE2) De-Essed + TPDF Dither")
+    print(f"  Output: .{args.format.upper()} | Audio: {AUDIO_RATE:,} Hz DirectSound" + (" + Voice Compression" if getattr(args, "voice", False) else " De-Essed + TPDF Dither"))
     print("======================================================================")
     # Group videos by (out_dir, lowercase_stem) to detect same-stem collisions (e.g. .avi + .mpg)
     stem_groups = {}
